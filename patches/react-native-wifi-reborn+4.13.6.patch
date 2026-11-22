@@ -1,0 +1,16 @@
+diff --git a/node_modules/react-native-wifi-reborn/android/build.gradle b/node_modules/react-native-wifi-reborn/android/build.gradle
+index d27b03b..9afa20c 100644
+--- a/node_modules/react-native-wifi-reborn/android/build.gradle
++++ b/node_modules/react-native-wifi-reborn/android/build.gradle
+@@ -16,10 +16,9 @@ buildscript {
+ apply plugin: 'com.android.library'
+ 
+ android {
++    compileSdk 36
+     namespace = "com.reactlibrary.rnwifi"
+ 
+-    compileSdkVersion safeExtGet(compileSdkVersion, 31)
+-
+     compileOptions {
+         sourceCompatibility JavaVersion.VERSION_1_8
+         targetCompatibility JavaVersion.VERSION_1_8
