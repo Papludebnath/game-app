@@ -5,7 +5,7 @@ export default function EnergyMeter({ energy, label }) {
   return (
     <View style={styles.wrapper}>
       <View style={styles.headerRow}>
-        <Text style={styles.label}>Game energy</Text>
+        <Text style={styles.label}>Tool energy</Text>
         <Text style={styles.value}>{Math.round(energy)}%</Text>
       </View>
       <View style={styles.track}>

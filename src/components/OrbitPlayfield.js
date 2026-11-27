@@ -3,6 +3,7 @@ import { View, StyleSheet, Text } from 'react-native';
 import {
   DARK_MATTER_CAPTURE_RADIUS,
   getDarkMatterPosition,
+  getElementForParticle,
 } from '../game/darkMatter';
 
 export default function OrbitPlayfield({
@@ -28,21 +29,24 @@ export default function OrbitPlayfield({
               if (position.distanceToBlackHole <= DARK_MATTER_CAPTURE_RADIUS) {
                 return null;
               }
+              const element = getElementForParticle(particle);
               return (
                 <View
                   key={particle.id}
                   style={[
                     styles.darkMatter,
                     {
-                      left: orbitRadius + position.x - particle.size / 2,
-                      top: orbitRadius + position.y - particle.size / 2,
-                      width: particle.size,
-                      height: particle.size,
+                      left: orbitRadius + position.x - particle.size,
+                      top: orbitRadius + position.y - particle.size,
+                      width: particle.size * 2,
+                      height: particle.size * 2,
                       opacity: 0.65 + position.pull * 0.35,
                       transform: [{ scale: 1 + position.pull * 0.5 }],
                     },
                   ]}
-                />
+                >
+                  <Text style={styles.elementSymbol}>{element.symbol}</Text>
+                </View>
               );
             })}
           </View>
@@ -59,7 +63,7 @@ export default function OrbitPlayfield({
         />
       </View>
       <Text style={styles.statusText}>{statusText}</Text>
-      <Text style={styles.simulationLabel}>RADIO-WAVE EFFECT IS A GAME SIMULATION</Text>
+      <Text style={styles.simulationLabel}>RADIO-WAVE EFFECT IS SIMULATED</Text>
     </View>
   );
 }
@@ -98,6 +102,8 @@ const styles = StyleSheet.create({
   darkMatter: {
     position: 'absolute',
     borderRadius: 999,
+    alignItems: 'center',
+    justifyContent: 'center',
     backgroundColor: '#B9A6FF',
     shadowColor: '#9B7BFF',
     shadowOpacity: 0.9,
@@ -105,19 +111,25 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 0 },
     elevation: 3,
   },
+  elementSymbol: {
+    color: '#090C0D',
+    fontSize: 7,
+    fontWeight: '800',
+  },
   player: {
     position: 'absolute',
     width: 56,
     height: 56,
     borderRadius: 28,
     backgroundColor: '#050A0C',
-    borderWidth: 2,
-    borderColor: '#0C1113',
+    borderWidth: 3,
+    borderColor: '#19D3B4',
     shadowColor: '#000',
     shadowOpacity: 0.5,
     shadowOffset: { width: 0, height: 10 },
     shadowRadius: 16,
-    elevation: 8,
+    elevation: 12,
+    zIndex: 2,
   },
   statusText: {
     marginTop: 18,

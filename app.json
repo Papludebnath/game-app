@@ -1,16 +1,27 @@
 {
   "expo": {
-    "name": "Pclen Radio Lab",
+    "name": "PC Lab",
     "slug": "paplu-debnath",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "dark",
+    "plugins": [
+      "./plugins/withLocalAndroidSigning",
+      "expo-router",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "PC Lab uses location only while the app is open to check Wi-Fi and network permissions."
+        }
+      ]
+    ],
     "ios": {
       "supportsTablet": true
     },
     "android": {
       "package": "com.pclen.radiolab",
+      "versionCode": 3,
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -26,8 +37,8 @@
     "web": {
       "favicon": "./assets/favicon.png",
       "output": "single",
-      "name": "Pclen Radio Lab",
-      "shortName": "Pclen Lab",
+      "name": "PC Lab",
+      "shortName": "PC Lab",
       "lang": "en",
       "display": "standalone",
       "orientation": "portrait",

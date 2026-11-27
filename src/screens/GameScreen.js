@@ -18,8 +18,10 @@ import {
 } from '../game/orbitMath';
 import {
   DARK_MATTER_PARTICLES,
-  consumeAxionGas,
-  generateAxionGas,
+  consumeXenon,
+  getCompanyForSpinNumber,
+  generateUniqueSpinNumber,
+  generateXenon,
   hasCoolingCharge,
   resolveDarkMatterCollisions,
 } from '../game/darkMatter';
@@ -28,7 +30,14 @@ const SCREEN_SIZE = Dimensions.get('window');
 const CENTER = { x: SCREEN_SIZE.width / 2, y: 200 };
 const ORBIT_RADIUS = 120;
 const PLAYER_ORBIT_RADIUS = 72;
-const AUTO_SPIN_TIME = 120000;
+const AUTO_SPIN_TIME = 600000;
+
+function formatSpinTime(milliseconds) {
+  const totalSeconds = Math.ceil(milliseconds / 1000);
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+  return `${minutes}:${String(seconds).padStart(2, '0')}`;
+}
 
 export default function GameScreen({ onDarkMatterCollected, visible }) {
   const [score, setScore] = useState(0);
@@ -39,24 +48,24 @@ export default function GameScreen({ onDarkMatterCollected, visible }) {
   const [coolReverseEnabled, setCoolReverseEnabled] = useState(false);
   const [spinTimeLeft, setSpinTimeLeft] = useState(AUTO_SPIN_TIME);
   const [darkMatterParticles, setDarkMatterParticles] = useState(DARK_MATTER_PARTICLES);
-  const [axionGas, setAxionGas] = useState(0);
-  const [deviceMaterials, setDeviceMaterials] = useState({
-    computer: 0,
-    mobile: 0,
-    projector: 0,
-  });
+  const [spinNumber, setSpinNumber] = useState(null);
+  const [xenonAmount, setXenonAmount] = useState(0);
+  const [detectedElements, setDetectedElements] = useState({});
   const lastAngleRef = useRef(0);
   const currentAngleRef = useRef(0);
   const coolReverseEnabledRef = useRef(false);
   const spinDeadlineRef = useRef(0);
   const darkMatterParticlesRef = useRef(DARK_MATTER_PARTICLES);
-  const axionGasRef = useRef(0);
-  const displayedAxionGasRef = useRef(0);
+  const usedSpinNumbersRef = useRef(new Set());
+  const spinCompletedRef = useRef(false);
+  const xenonRef = useRef(0);
+  const displayedXenonRef = useRef(0);
   const energyRef = useRef(0);
 
   const energyLabel = useMemo(() => getEnergyLabel(energy / 100), [energy]);
   const binaryScore = useMemo(() => toBinaryScore(score), [score]);
-  const hasCoolingFuel = hasCoolingCharge(axionGas);
+  const hasCoolingFuel = hasCoolingCharge(xenonAmount);
+  const formattedSpinTime = formatSpinTime(spinTimeLeft);
   const updateEnergy = useCallback((nextEnergy) => {
     const updated =
       typeof nextEnergy === 'function' ? nextEnergy(energyRef.current) : nextEnergy;
@@ -74,6 +83,14 @@ export default function GameScreen({ onDarkMatterCollected, visible }) {
     let scoreRemainder = 0;
     let frameId;
 
+    const finishSpin = () => {
+      if (spinCompletedRef.current) {
+        return;
+      }
+      spinCompletedRef.current = true;
+      setSpinNumber(generateUniqueSpinNumber(usedSpinNumbersRef.current));
+    };
+
     const animate = () => {
       const now = Date.now();
       const frameDuration = now - lastFrameAt;
@@ -81,16 +98,16 @@ export default function GameScreen({ onDarkMatterCollected, visible }) {
       const remaining = Math.max(0, spinDeadlineRef.current - now);
       const nextDisplayedSeconds = Math.ceil(remaining / 1000);
       let coolingAndReversing =
-        coolReverseEnabledRef.current && axionGasRef.current > 0;
+        coolReverseEnabledRef.current && xenonRef.current > 0;
       if (coolingAndReversing) {
-        axionGasRef.current = consumeAxionGas(axionGasRef.current, frameDuration);
-        const displayedGas = Number(axionGasRef.current.toFixed(2));
-        if (displayedGas !== displayedAxionGasRef.current) {
-          displayedAxionGasRef.current = displayedGas;
-          setAxionGas(displayedGas);
+        xenonRef.current = consumeXenon(xenonRef.current, frameDuration);
+        const displayedAmount = Number(xenonRef.current.toFixed(2));
+        if (displayedAmount !== displayedXenonRef.current) {
+          displayedXenonRef.current = displayedAmount;
+          setXenonAmount(displayedAmount);
         }
 
-        if (axionGasRef.current === 0) {
+        if (xenonRef.current === 0) {
           coolReverseEnabledRef.current = false;
           setCoolReverseEnabled(false);
           coolingAndReversing = false;
@@ -134,18 +151,37 @@ export default function GameScreen({ onDarkMatterCollected, visible }) {
         setDarkMatterParticles(collision.particles);
         setScore((previous) => previous + collision.collisionCount);
         onDarkMatterCollected(collision.collisionCount);
-        const nextAxionGas = generateAxionGas(
-          axionGasRef.current,
-          collision.collisionCount,
+        const coolingCount = collision.detections.filter(
+          (element) => element.effect === 'cooling',
+        ).length;
+        const powerCount = collision.detections.filter((element) =>
+          ['energy', 'battery', 'charge'].includes(element.effect),
+        ).length;
+        const nextXenonAmount = generateXenon(
+          xenonRef.current,
+          coolingCount,
         );
-        axionGasRef.current = nextAxionGas;
-        displayedAxionGasRef.current = nextAxionGas;
-        setAxionGas(nextAxionGas);
-        setDeviceMaterials((previous) => ({
-          computer: previous.computer + collision.collisionCount,
-          mobile: previous.mobile + collision.collisionCount,
-          projector: previous.projector + collision.collisionCount,
-        }));
+        xenonRef.current = nextXenonAmount;
+        displayedXenonRef.current = nextXenonAmount;
+        setXenonAmount(nextXenonAmount);
+        setDetectedElements((previous) => {
+          const next = { ...previous };
+          for (const element of collision.detections) {
+            next[element.symbol] = {
+              ...element,
+              count: (next[element.symbol]?.count || 0) + 1,
+            };
+          }
+          return next;
+        });
+        if (powerCount > 0) {
+          updateEnergy((previous) =>
+            clamp(previous + powerCount * 1.5, 0, 100),
+          );
+        }
+        if (collision.particles.length === 0) {
+          finishSpin();
+        }
       }
 
       const accumulatedScore = scoreRemainder + (frameDuration * 3) / 80;
@@ -156,6 +192,7 @@ export default function GameScreen({ onDarkMatterCollected, visible }) {
       }
 
       if (remaining <= 0) {
+        finishSpin();
         setAutoSpinActive(false);
         setAutoDrainActive(true);
         setSpinTimeLeft(0);
@@ -231,19 +268,21 @@ export default function GameScreen({ onDarkMatterCollected, visible }) {
   });
   const statusText = autoSpinActive
     ? coolReverseEnabled
-      ? `Cooling + reversing · ${Math.ceil(spinTimeLeft / 1000)}s`
+      ? `Cooling + reversing · ${formattedSpinTime}`
       : !hasCoolingFuel
-        ? `Collect matter to charge COOL · ${axionGas.toFixed(2)}/0.50 Axion`
-        : `Auto-spin running for ${Math.ceil(spinTimeLeft / 1000)}s`
+        ? `Detect cooling elements to charge COOL · ${xenonAmount.toFixed(2)}/0.50 charge`
+        : `Auto-spin running · ${formattedSpinTime}`
     : autoDrainActive
-      ? 'Game energy is cooling down'
+      ? 'Tool energy is cooling down'
       : score === 0
         ? 'Touch and drag the circle'
         : energy >= 80
-          ? 'Game energy nearing its limit'
-          : 'Keep circling to build game energy';
+          ? 'Tool energy nearing its limit'
+          : 'Keep circling to build tool energy';
 
   const startAutoSpin = () => {
+    spinCompletedRef.current = false;
+    setSpinNumber(null);
     setAutoSpinActive(true);
     setAutoDrainActive(false);
     setSpinTimeLeft(AUTO_SPIN_TIME);
@@ -251,12 +290,16 @@ export default function GameScreen({ onDarkMatterCollected, visible }) {
     coolReverseEnabledRef.current = false;
     darkMatterParticlesRef.current = DARK_MATTER_PARTICLES;
     setDarkMatterParticles(DARK_MATTER_PARTICLES);
+    setDetectedElements({});
+    setXenonAmount(0);
+    xenonRef.current = 0;
+    displayedXenonRef.current = 0;
     setCoolReverseEnabled(false);
   };
 
   const toggleCoolReverse = () => {
     const nextEnabled = !coolReverseEnabledRef.current;
-    if (nextEnabled && !hasCoolingCharge(axionGasRef.current)) {
+    if (nextEnabled && !hasCoolingCharge(xenonRef.current)) {
       return;
     }
     coolReverseEnabledRef.current = nextEnabled;
@@ -270,10 +313,10 @@ export default function GameScreen({ onDarkMatterCollected, visible }) {
   return (
     <View style={[styles.screen, !visible && styles.hidden]}>
       <View style={styles.header}>
-        <Text style={styles.label}>The Matter Game</Text>
+        <Text style={styles.label}>Working Tool</Text>
         <View style={styles.scoreBlock}>
           <Text
-            accessibilityLabel={`Binary game score ${binaryScore}, decimal ${score}`}
+            accessibilityLabel={`Binary tool score ${binaryScore}, decimal ${score}`}
             style={styles.score}
             numberOfLines={1}
           >
@@ -296,23 +339,39 @@ export default function GameScreen({ onDarkMatterCollected, visible }) {
         energy={energy}
         label={
           energyLabel === 'high'
-            ? 'High game energy'
+            ? 'High tool energy'
             : energyLabel === 'steady'
-              ? 'Build game energy'
-              : 'Ready to play'
+              ? 'Build tool energy'
+              : 'Ready to use'
         }
       />
 
       <View style={styles.inventoryPanel}>
         <View style={styles.inventoryRow}>
-          <Text style={styles.inventoryLabel}>Axion · game resource</Text>
-          <Text style={styles.inventoryAmount}>{axionGas.toFixed(2)}</Text>
+          <Text style={styles.inventoryLabel}>Cooling charge · noble gas</Text>
+          <Text style={styles.inventoryAmount}>{xenonAmount.toFixed(2)}</Text>
         </View>
         <View style={styles.inventoryMaterials}>
-          <Text style={styles.inventoryMaterial}>Computer {deviceMaterials.computer}</Text>
-          <Text style={styles.inventoryMaterial}>Mobile {deviceMaterials.mobile}</Text>
-          <Text style={styles.inventoryMaterial}>Projector {deviceMaterials.projector}</Text>
+          {Object.values(detectedElements).slice(-8).map((element) => (
+            <Text key={element.symbol} style={styles.inventoryMaterial}>
+              {element.symbol} {element.count} · {element.effect}
+            </Text>
+          ))}
         </View>
+        {spinNumber !== null && (
+          <>
+            <View style={styles.spinNumberRow}>
+              <Text style={styles.inventoryLabel}>Spin number</Text>
+              <Text style={styles.spinNumber}>{spinNumber}</Text>
+            </View>
+            <View style={styles.companyMatchRow}>
+              <Text style={styles.inventoryLabel}>Company match</Text>
+              <Text style={styles.companyMatch}>
+                {getCompanyForSpinNumber(spinNumber)}
+              </Text>
+            </View>
+          </>
+        )}
       </View>
 
       <View style={styles.metaRow}>
@@ -323,10 +382,10 @@ export default function GameScreen({ onDarkMatterCollected, visible }) {
           accessibilityLabel={coolReverseEnabled ? 'Resume forward spin' : 'Cool and reverse spin'}
           accessibilityHint={
             !autoSpinActive
-              ? 'Start a spin and collect Axion gas to enable cooling.'
-              : !hasCoolingFuel && !coolReverseEnabled
-                ? 'Collect matter until you have 0.50 Axion gas for one minute of cooling.'
-                : 'Uses Axion gas to reverse the spin and extend its time.'
+              ? 'Start a spin and detect cooling elements to enable cooling.'
+              : (!hasCoolingFuel && !coolReverseEnabled)
+                ? 'Detect cooling elements until you have 0.50 units for one minute of cooling.'
+                : 'Uses detected cooling elements to reverse the spin and extend its time.'
           }
           onPress={toggleCoolReverse}
           disabled={!autoSpinActive || (!coolReverseEnabled && !hasCoolingFuel)}
@@ -360,7 +419,7 @@ export default function GameScreen({ onDarkMatterCollected, visible }) {
           ]}
         >
           <Text style={styles.spinButtonText}>
-            {autoSpinActive ? `Auto-spin ${Math.ceil(spinTimeLeft / 1000)}s` : 'Start spin'}
+            {autoSpinActive ? `Auto-spin ${formattedSpinTime}` : 'Start spin'}
           </Text>
         </Pressable>
       </View>
@@ -450,8 +509,35 @@ const styles = StyleSheet.create({
   },
   inventoryMaterials: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    flexWrap: 'wrap',
+    gap: 8,
     marginTop: 5,
+  },
+  spinNumberRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginTop: 7,
+    paddingTop: 6,
+    borderTopWidth: 1,
+    borderTopColor: '#1F2A2C',
+  },
+  spinNumber: {
+    color: '#19D3B4',
+    fontSize: 16,
+    fontWeight: '700',
+    letterSpacing: 1,
+  },
+  companyMatchRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginTop: 5,
+  },
+  companyMatch: {
+    color: '#61A5FF',
+    fontSize: 12,
+    fontWeight: '700',
   },
   inventoryMaterial: {
     color: '#91A19D',

@@ -2,10 +2,8 @@ import React, { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import GameScreen from './GameScreen';
 import NetworkToolScreen from './NetworkToolScreen';
-import ComingSoonScreen from './ComingSoonScreen';
 
 export default function HomeScreen() {
-  const [showComingSoon, setShowComingSoon] = useState(true);
   const [activeTab, setActiveTab] = useState('game');
   const [darkMatterCount, setDarkMatterCount] = useState(0);
 
@@ -15,12 +13,6 @@ export default function HomeScreen() {
   const spendDarkMatter = useCallback(() => {
     setDarkMatterCount((count) => Math.max(0, count - 1));
   }, []);
-
-  if (showComingSoon) {
-    return (
-      <ComingSoonScreen onPreview={() => setShowComingSoon(false)} />
-    );
-  }
 
   return (
     <View style={styles.screen}>
@@ -47,7 +39,7 @@ export default function HomeScreen() {
           ]}
         >
           <Text style={[styles.tabText, activeTab === 'game' && styles.activeTabText]}>
-            Game
+            Radio Tool
           </Text>
         </Pressable>
         <Pressable

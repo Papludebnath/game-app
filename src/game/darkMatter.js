@@ -1,40 +1,150 @@
-export const DARK_MATTER_PARTICLES = [
-  { id: 0, x: -72, y: -48, size: 4 },
-  { id: 1, x: -42, y: -89, size: 3 },
-  { id: 2, x: 18, y: -96, size: 5 },
-  { id: 3, x: 78, y: -53, size: 4 },
-  { id: 4, x: 96, y: 12, size: 3 },
-  { id: 5, x: 55, y: 68, size: 5 },
-  { id: 6, x: -8, y: 101, size: 4 },
-  { id: 7, x: -84, y: 58, size: 3 },
-  { id: 8, x: -44, y: -12, size: 4 },
-  { id: 9, x: 22, y: -38, size: 3 },
-  { id: 10, x: 46, y: 26, size: 5 },
-  { id: 11, x: -17, y: 50, size: 3 },
-  { id: 12, x: -96, y: -4, size: 4 },
-  { id: 13, x: 5, y: 78, size: 3 },
-];
+// Generate 312 small particles (atoms) distributed in concentric rings inside the black circle
+export const DARK_MATTER_PARTICLES = (() => {
+  const particles = [];
+  const total = 312;
+  const rings = 13; // number of concentric rings
+  const maxRadius = 70; // keep inside the black circle (player is 56px, orbit is larger)
+  let id = 0;
+  for (let r = 1; r <= rings; r++) {
+    const ringRadius = (r / rings) * maxRadius;
+    const count = Math.round((2 * Math.PI * ringRadius) / 10) || 1; // more on outer rings
+    for (let i = 0; i < count && id < total; i++) {
+      const angle = (2 * Math.PI * i) / count;
+      const x = Math.round(Math.cos(angle) * ringRadius);
+      const y = Math.round(Math.sin(angle) * ringRadius);
+      const size = 3 + ((r % 3) === 0 ? 1 : 0); // mostly small, some slightly bigger
+      particles.push({ id, x, y, size });
+      id++;
+    }
+  }
+  // If not enough, fill center
+  while (particles.length < total) {
+    particles.push({ id: particles.length, x: 0, y: 0, size: 3 });
+  }
+  return particles;
+})();
 
 const GRAVITY_RADIUS = 96;
 export const DARK_MATTER_CAPTURE_RADIUS = 30;
-export const AXION_GAS_PER_COLLISION = 0.5;
-export const AXION_GAS_PER_COOL_MINUTE = 0.5;
+export const XENON_PER_COLLISION = 0.5;
+export const XENON_PER_COOL_MINUTE = 0.5;
 
-export function generateAxionGas(currentGas, collisionCount) {
-  return Number((currentGas + collisionCount * AXION_GAS_PER_COLLISION).toFixed(2));
+export const DARK_MATERIAL_ELEMENTS = [
+  ['Xenon', 'Xe', 'cooling'],
+  ['Radon', 'Rn', 'cooling'],
+  ['Argon', 'Ar', 'cooling'],
+  ['Helium', 'He', 'cooling'],
+  ['Neon', 'Ne', 'cooling'],
+  ['Krypton', 'Kr', 'cooling'],
+  ['Oganesson', 'Og', 'cooling'],
+  ['Oxygen', 'O', 'energy'],
+  ['Carbon', 'C', 'stability'],
+  ['Hydrogen', 'H', 'boost'],
+  ['Nitrogen', 'N', 'boost'],
+  ['Lithium', 'Li', 'battery'],
+  ['Boron', 'B', 'stability'],
+  ['Sodium', 'Na', 'energy'],
+  ['Yttrium', 'Y', 'boost'],
+  ['Strontium', 'Sr', 'charge'],
+  ['Barium', 'Ba', 'battery'],
+  ['Silicon', 'Si', 'stability'],
+  ['Phosphorus', 'P', 'boost'],
+  ['Chlorine', 'Cl', 'charge'],
+  ['Calcium', 'Ca', 'stability'],
+  ['Titanium', 'Ti', 'shield'],
+  ['Vanadium', 'V', 'shield'],
+  ['Chromium', 'Cr', 'shield'],
+  ['Copper', 'Cu', 'energy'],
+  ['Zinc', 'Zn', 'battery'],
+  ['Germanium', 'Ge', 'stability'],
+  ['Arsenic', 'As', 'charge'],
+  ['Rubidium', 'Rb', 'boost'],
+  ['Iron', 'Fe', 'shield'],
+  ['Silver', 'Ag', 'energy'],
+  ['Cadmium', 'Cd', 'battery'],
+  ['Indium', 'In', 'energy'],
+  ['Tin', 'Sn', 'shield'],
+  ['Iodine', 'I', 'charge'],
+  ['Caesium', 'Cs', 'boost'],
+  ['Lanthanum', 'La', 'energy'],
+  ['Praseodymium', 'Pr', 'energy'],
+  ['Europium', 'Eu', 'charge'],
+  ['Gadolinium', 'Gd', 'shield'],
+  ['Holmium', 'Ho', 'boost'],
+  ['Tantalum', 'Ta', 'battery'],
+  ['Tungsten', 'W', 'shield'],
+  ['Osmium', 'Os', 'stability'],
+  ['Dysprosium', 'Dy', 'boost'],
+  ['Platinum', 'Pt', 'energy'],
+  ['Gold', 'Au', 'charge'],
+  ['Mercury', 'Hg', 'cooling'],
+  ['Lead', 'Pb', 'shield'],
+  ['Bismuth', 'Bi', 'stability'],
+  ['Radium', 'Ra', 'boost'],
+  ['Uranium', 'U', 'boost'],
+  ['Plutonium', 'Pu', 'boost'],
+  ['Actinium', 'Ac', 'energy'],
+  ['Fermium', 'Fm', 'charge'],
+  ['Americium', 'Am', 'charge'],
+  ['Einsteinium', 'Es', 'energy'],
+  ['Mendelevium', 'Md', 'stability'],
+  ['Nobelium', 'No', 'stability'],
+  ['Rutherfordium', 'Rf', 'shield'],
+  ['Seaborgium', 'Sg', 'shield'],
+  ['Copernicium', 'Cn', 'battery'],
+  ['Flerovium', 'Fl', 'stability'],
+  ['Moscovium', 'Mc', 'charge'],
+  ['Livermorium', 'Lv', 'energy'],
+].map(([name, symbol, effect]) => ({ name, symbol, effect }));
+
+export function getElementForParticle(particle) {
+  return DARK_MATERIAL_ELEMENTS[particle.id % DARK_MATERIAL_ELEMENTS.length];
 }
 
-export function hasCoolingCharge(currentGas) {
-  return Number.isFinite(currentGas) && currentGas >= AXION_GAS_PER_COOL_MINUTE;
+export function generateUniqueSpinNumber(usedNumbers) {
+  let number = 1000000 + Math.floor(Math.random() * 9000000);
+  while (usedNumbers.has(number)) {
+    number = number === 9999999 ? 1000000 : number + 1;
+  }
+  usedNumbers.add(number);
+  return number;
 }
 
-export function consumeAxionGas(currentGas, elapsedMs) {
-  const remainingGas = Math.max(
+export const SPIN_COMPANIES = [
+  'Tata Group',
+  'Reliance Industries',
+  'Infosys',
+  'Microsoft',
+  'Samsung',
+  'Toyota',
+  'Amazon',
+  'Google',
+];
+
+export function getCompanyForSpinNumber(spinNumber) {
+  return SPIN_COMPANIES[spinNumber % SPIN_COMPANIES.length];
+}
+
+export function generateXenon(currentAmount, collisionCount) {
+  return Number((currentAmount + collisionCount * XENON_PER_COLLISION).toFixed(2));
+}
+
+export function hasCoolingCharge(currentAmount) {
+  return Number.isFinite(currentAmount) && currentAmount >= XENON_PER_COOL_MINUTE;
+}
+
+export function consumeXenon(currentAmount, elapsedMs) {
+  const remainingAmount = Math.max(
     0,
-    currentGas - (elapsedMs * AXION_GAS_PER_COOL_MINUTE) / 60000,
+    currentAmount - (elapsedMs * XENON_PER_COOL_MINUTE) / 60000,
   );
-  return remainingGas < 0.005 ? 0 : remainingGas;
+  return remainingAmount < 0.005 ? 0 : remainingAmount;
 }
+
+export const AXION_GAS_PER_COLLISION = XENON_PER_COLLISION;
+export const AXION_GAS_PER_COOL_MINUTE = XENON_PER_COOL_MINUTE;
+export const generateAxionGas = generateXenon;
+export const consumeAxionGas = consumeXenon;
 
 export function getDarkMatterPosition(particle, blackHolePosition) {
   const dx = blackHolePosition.x - particle.x;
@@ -68,8 +178,12 @@ export function resolveDarkMatterCollisions(particles, blackHolePosition) {
   const collisionCount = collidedIds.size;
 
   if (collisionCount === 0) {
-    return { particles, collisionCount };
+    return { particles, collisionCount, detections: [] };
   }
+
+  const detections = particles
+    .filter((particle) => collidedIds.has(particle.id))
+    .map((particle) => getElementForParticle(particle));
 
   const uncollidedParticles = particles.filter((particle) => !collidedIds.has(particle.id));
   const additionallyRemovedIds = new Set(
@@ -82,5 +196,6 @@ export function resolveDarkMatterCollisions(particles, blackHolePosition) {
         !collidedIds.has(particle.id) && !additionallyRemovedIds.has(particle.id),
     ),
     collisionCount,
+    detections,
   };
 }

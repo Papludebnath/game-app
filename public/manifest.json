@@ -1,7 +1,7 @@
 {
   "name": "Pclen Session",
   "short_name": "Pclen",
-  "description": "A touch-first orbital game.",
+  "description": "A lightweight radio and network diagnostics tool.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

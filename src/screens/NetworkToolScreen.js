@@ -9,8 +9,12 @@ import {
 } from 'react-native';
 import * as Network from 'expo-network';
 import { getNetworkStatus } from '../game/networkStatus';
-import { getWifiSignalQuality } from '../game/networkDiagnostics';
+import {
+  getWifiSignalPercent,
+  getWifiSignalQuality,
+} from '../game/networkDiagnostics';
 import { scanNearbyNetworks } from '../game/wifiScanner';
+import NetworkSpeedTest from '../components/NetworkSpeedTest';
 
 function getConnectionLabel(networkState) {
   if (networkState?.isConnected == null) {
@@ -84,6 +88,15 @@ export default function NetworkToolScreen({
         also scan nearby Wi-Fi networks and signal strength.
       </Text>
 
+      <View style={styles.lowDataCard}>
+        <Text style={styles.lowDataTitle}>Low-data friendly</Text>
+        <Text style={styles.lowDataBody}>
+          2G-friendly: after installation, checks run on your device without
+          background downloads or speed tests. Wi-Fi scans are local. A manual speed
+          test downloads up to 250 KB of test data, plus network overhead.
+        </Text>
+      </View>
+
       <View style={styles.statusCard}>
         <View style={styles.statusHeading}>
           <View style={[styles.statusDot, isConnected && styles.statusDotConnected]} />
@@ -110,24 +123,24 @@ export default function NetworkToolScreen({
         </View>
       </View>
 
+      <NetworkSpeedTest isConnected={isConnected} visible={visible} />
       <NearbyWifiDetector />
 
       <View style={styles.notice}>
         <Text style={styles.noticeTitle}>How this tool works</Text>
         <Text style={styles.noticeBody}>
-          This tool checks your active network and internet availability. Use earned
-          game points to unlock practical tips for spotting network bottlenecks and
-          improving your connection. Even without an active Wi-Fi connection, it can
-          offer guidance to improve mobile data stability, reduce latency, and boost
-          network speed on your device. Spend matter points to unlock deeper
-          signal-optimization advice and pursue peak performance.
+          This tool checks your active network and internet availability. Use points
+          collected in the radio tool to unlock practical tips for spotting network
+          bottlenecks and improving your connection. The advice also works without
+          Wi-Fi, but it cannot change mobile data speed provided by your carrier or
+          device radio power.
         </Text>
       </View>
 
-      <View style={styles.gameResourceCard}>
+      <View style={styles.toolResourceCard}>
         <View style={styles.resourceHeader}>
           <View>
-            <Text style={styles.resourceLabel}>GAME RESOURCE</Text>
+            <Text style={styles.resourceLabel}>TOOL RESOURCE</Text>
             <Text style={styles.resourceCount}>{darkMatterCount} matter points</Text>
           </View>
           <Pressable
@@ -148,7 +161,7 @@ export default function NetworkToolScreen({
           <Text style={styles.unlockedTip}>{unlockedTip}</Text>
         ) : (
           <Text style={styles.resourceHint}>
-            Collect points in the game to reveal practical connection tips here.
+            Collect points in the radio tool to reveal practical connection tips here.
           </Text>
         )}
         <Text style={styles.resourceDisclaimer}>
@@ -188,7 +201,7 @@ export default function NetworkToolScreen({
 
       <Text style={styles.disclaimer}>
         Radio range depends on your device, router, surroundings, and network settings.
-        The matter radio effect exists only in the game simulation.
+        The orbital effect is a visual simulation and does not change real radio signals.
       </Text>
     </ScrollView>
   );
@@ -253,24 +266,28 @@ function NearbyWifiDetector() {
               again.
             </Text>
           ) : null}
-          {sortedNetworks.map((network, index) => (
-            <View
-              key={`${network.BSSID || network.SSID}-${index}`}
-              style={styles.networkRow}
-            >
-              <View style={styles.networkDetails}>
-                <Text style={styles.networkName} numberOfLines={1}>
-                  {network.SSID || 'Hidden network'}
-                </Text>
-                <Text style={styles.networkSignal}>
-                  {getWifiSignalQuality(network.level)} · {network.level} dBm
+          {sortedNetworks.map((network, index) => {
+            const signalPercent = getWifiSignalPercent(network.level);
+            return (
+              <View
+                key={`${network.BSSID || network.SSID}-${index}`}
+                style={styles.networkRow}
+              >
+                <View style={styles.networkDetails}>
+                  <Text style={styles.networkName} numberOfLines={1}>
+                    {network.SSID || 'Hidden network'}
+                  </Text>
+                  <Text style={styles.networkSignal}>
+                    {getWifiSignalQuality(network.level)} · {network.level} dBm
+                    {signalPercent == null ? '' : ` · ~${signalPercent}% estimated`}
+                  </Text>
+                </View>
+                <Text style={styles.networkSignalLevel}>
+                  {network.level} dBm
                 </Text>
               </View>
-              <Text style={styles.networkSignalLevel}>
-                {network.level} dBm
-              </Text>
-            </View>
-          ))}
+            );
+          })}
         </>
       ) : (
         <Text style={styles.noticeBody}>
@@ -325,6 +342,25 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#34433F',
     backgroundColor: '#0F1517',
+  },
+  lowDataCard: {
+    padding: 14,
+    marginBottom: 14,
+    borderRadius: 14,
+    backgroundColor: '#13201F',
+    borderWidth: 1,
+    borderColor: '#23413C',
+  },
+  lowDataTitle: {
+    color: '#19D3B4',
+    fontSize: 13,
+    fontWeight: '700',
+    marginBottom: 5,
+  },
+  lowDataBody: {
+    color: '#B9C4C1',
+    fontSize: 12,
+    lineHeight: 18,
   },
   detectorCard: {
     padding: 16,
@@ -462,7 +498,7 @@ const styles = StyleSheet.create({
     fontSize: 13,
     lineHeight: 19,
   },
-  gameResourceCard: {
+  toolResourceCard: {
     padding: 16,
     marginTop: 12,
     borderRadius: 14,
