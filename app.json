@@ -8,7 +8,14 @@
     "userInterfaceStyle": "dark",
     "plugins": [
       "./plugins/withLocalAndroidSigning",
-      "expo-router",
+      [
+        "expo-router",
+        {
+          "asyncRoutes": {
+            "web": false
+          }
+        }
+      ],
       [
         "expo-location",
         {
