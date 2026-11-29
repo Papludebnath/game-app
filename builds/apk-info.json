@@ -1,23 +1,47 @@
 {
-  "file": "builds/pclen-1.0.1-universal.apk",
+  "release": {
+    "tag": "v1.0.1",
+    "page": "https://github.com/Papludebnath/game-app/releases/tag/v1.0.1",
+    "visibility": "private - asset URLs require a signed-in GitHub account with access",
+    "publishedAt": "2026-11-28"
+  },
   "applicationLabel": "PC Lab",
   "package": "com.pclen.radiolab",
   "versionName": "1.0.1",
-  "versionCode": 1,
   "minSdkVersion": 24,
   "targetSdkVersion": 36,
   "compileSdkVersion": 37,
-  "nativeCode": ["arm64-v8a", "armeabi-v7a", "x86", "x86_64"],
-  "bytes": 96496311,
-  "sha256": "32F10AEB523EE9C2EDD80B9BF23F2DBB6915AE5558EB62DC3FE115A38FB97958",
   "signingCertificateSha256": "ef706940a2cfc4911c17b485a9ba3ad085e0d0abfc5a669fb6ede1dcef17d115",
-  "source": {
-    "type": "EAS cloud build",
-    "project": "papludebnath/paplu-debnath",
-    "profile": "preview",
-    "buildId": "c64cc125-3b25-46a9-908b-ba0bae61df1a",
-    "finishedAt": "2026-11-27T12:22:24.847Z",
-    "buildPage": "https://expo.dev/accounts/papludebnaths-team/projects/paplu-debnath/builds/c64cc125-3b25-46a9-908b-ba0bae61df1a",
-    "artifactUrl": "https://expo.dev/artifacts/eas/ZRjZFf0egI0I0TH4ryOXRx8EgWFLhI6giL8Bi4qPUUo.apk"
-  }
+  "artifacts": [
+    {
+      "file": "builds/pclen-1.0.1-arm64.apk",
+      "nativeCode": ["arm64-v8a"],
+      "versionCode": 3,
+      "bytes": 32918035,
+      "sha256": "4935061D9B1C64E73492AB11E85DD755313911F1431CA5D1955C0E03CE3DAC59",
+      "releaseAssetUrl": "https://github.com/Papludebnath/game-app/releases/download/v1.0.1/pclen-1.0.1-arm64.apk",
+      "source": {
+        "type": "local gradle build",
+        "command": ".\\gradlew.bat assembleRelease -PreactNativeArchitectures=arm64-v8a",
+        "builtAt": "2026-11-29"
+      }
+    },
+    {
+      "file": "builds/pclen-1.0.1-universal.apk",
+      "nativeCode": ["arm64-v8a", "armeabi-v7a", "x86", "x86_64"],
+      "versionCode": 1,
+      "bytes": 96496311,
+      "sha256": "32F10AEB523EE9C2EDD80B9BF23F2DBB6915AE5558EB62DC3FE115A38FB97958",
+      "releaseAssetUrl": "https://github.com/Papludebnath/game-app/releases/download/v1.0.1/pclen-1.0.1-universal.apk",
+      "source": {
+        "type": "EAS cloud build",
+        "project": "papludebnath/paplu-debnath",
+        "profile": "preview",
+        "buildId": "c64cc125-3b25-46a9-908b-ba0bae61df1a",
+        "finishedAt": "2026-11-27T12:22:24.847Z",
+        "buildPage": "https://expo.dev/accounts/papludebnaths-team/projects/paplu-debnath/builds/c64cc125-3b25-46a9-908b-ba0bae61df1a",
+        "artifactUrl": "https://expo.dev/artifacts/eas/ZRjZFf0egI0I0TH4ryOXRx8EgWFLhI6giL8Bi4qPUUo.apk"
+      }
+    }
+  ]
 }
