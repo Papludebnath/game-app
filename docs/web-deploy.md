@@ -67,6 +67,25 @@ The site is a drag-and-drop project, not linked to the GitHub repository, so a
    build has to run `npm ci` and the Expo export on Netlify's machines.
 2. Keep deploying from this machine with `npm run deploy:web`.
 
+## Agent setup (netlify.ai)
+
+Setup followed Netlify's own agent guide, <https://netlify.ai>, on 2026-12-06:
+
+| Step | State |
+| --- | --- |
+| CLI version | `27.23.0` (project devDependency; nothing installed globally) |
+| Login | `netlify login` approved once, token in the OS keychain |
+| Project link | `netlify link --id 3c77fae7-7796-47a5-8e9c-f410069c29b9` → linked to `tubular-sable-89ae9c` |
+| Netlify skills | `netlify init` installed 16 skills under `.agents/skills/` |
+| MCP server | `https://mcp.netlify.com/mcp` added to `.kombai/mcp.json` (Netlify's `add-mcp` has no Kombai target, so it was written by hand) |
+
+The Netlify MCP server authenticates with OAuth the first time a session loads
+it. It gives the agent site, deploy, environment and function operations for
+this account without more CLI calls.
+
+Deploy on every push still needs the engineer: run `npx netlify init` in a
+terminal yourself, because it asks for Git provider access.
+
 ## Notes
 
 - The free plan appends a "Powered by Netlify" badge (`/.netlify/scripts/hud`)

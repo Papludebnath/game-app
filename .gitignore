@@ -46,3 +46,6 @@ builds/*.apk
 
 # Netlify CLI local state (site link and deploy metadata)
 .netlify/
+
+# local mirror of the Netlify agent skills; the originals live in .agents/skills
+.kombai/skills/
