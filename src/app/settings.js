@@ -30,7 +30,7 @@ export default function SettingsScreen() {
         <Text style={styles.sectionTitle}>Privacy summary</Text>
         <View style={styles.infoRow}><Ionicons name="phone-portrait-outline" size={18} color="#19D3B4" /><Text style={styles.infoText}>Diagnostics run on the phone</Text></View>
         <View style={styles.infoRow}><Ionicons name="location-outline" size={18} color="#61A5FF" /><Text style={styles.infoText}>Foreground location only</Text></View>
-        <View style={styles.infoRow}><Ionicons name="logo-facebook" size={18} color="#91A19D" /><Text style={styles.infoText}>Facebook sign-in is optional. App events leave the device only after you sign in</Text></View>
+        <View style={styles.infoRow}><Ionicons name="logo-facebook" size={18} color="#91A19D" /><Text style={styles.infoText}>Spins and scores are logged as Facebook app events. Signing in only attaches them to your account</Text></View>
       </View>
 
       <Pressable style={styles.resetButton}><Text style={styles.resetText}>Clear local history</Text></Pressable>

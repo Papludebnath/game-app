@@ -48,8 +48,9 @@ export default function FacebookAccountSection() {
             </View>
           </View>
           <Text style={styles.body}>
-            Spins and scores are sent as Facebook app events for this account.
-            Signing out stops the events.
+            Spins and scores are logged as Facebook app events and attached to
+            this account. Signing out stops attaching them to your account; the
+            events themselves still reach Meta.
           </Text>
           <Pressable
             accessibilityRole="button"
@@ -63,8 +64,9 @@ export default function FacebookAccountSection() {
       ) : (
         <>
           <Text style={styles.body}>
-            Optional. Connect a Facebook account to attach spins, scores and
-            detection counts to it on Meta Events Manager.
+            Optional. Spins, scores and detection counts are logged as app
+            events either way. Signing in attaches them to your Facebook account
+            in Meta Events Manager.
           </Text>
           {isSupported ? (
             <Pressable
