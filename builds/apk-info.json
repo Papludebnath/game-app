@@ -1,65 +1,82 @@
 {
   "release": {
-    "tag": "v1.0.2",
-    "name": "PC Lab 1.0.2",
-    "page": "https://github.com/Papludebnath/game-app/releases/tag/v1.0.2",
+    "tag": "v1.0.3",
+    "name": "PC Lab 1.0.3",
+    "page": "https://github.com/Papludebnath/game-app/releases/tag/v1.0.3",
     "visibility": "private - asset URLs require a signed-in GitHub account with access",
     "publishedAt": "2026-12-06",
-    "notes": "Adds Facebook Login and App Events, fixes the tab bar overlap with the Android navigation bar"
+    "notes": "Adds a Share usage with Facebook switch that stops every app event, and lifts the web tab bar clear of the Netlify badge"
   },
   "applicationLabel": "PC Lab",
   "package": "com.pclen.radiolab",
-  "versionName": "1.0.2",
+  "versionName": "1.0.3",
   "minSdkVersion": 24,
   "targetSdkVersion": 36,
   "compileSdkVersion": 37,
   "signingCertificateSha256": "ef706940a2cfc4911c17b485a9ba3ad085e0d0abfc5a669fb6ede1dcef17d115",
   "artifacts": [
     {
-      "file": "builds/pclen-1.0.2-arm64.apk",
+      "file": "builds/pclen-1.0.3-arm64.apk",
       "nativeCode": ["arm64-v8a"],
-      "versionCode": 4,
-      "versionName": "1.0.2",
-      "bytes": 33495853,
-      "sha256": "C4563244266F369B5C30F96D3810ACD0A52A956A7B1C45A2635010BEB8D10D19",
+      "versionCode": 5,
+      "versionName": "1.0.3",
+      "bytes": 33510513,
+      "sha256": "0A6567533A9E8EEF69735F81F15029A319DE823F9BA1296736D9AD518DA453B1",
       "facebookKeyHash": "BDD1cdS+9yxm6Pj52b90xntb5Qs=",
-      "releaseAssetUrl": "https://github.com/Papludebnath/game-app/releases/download/v1.0.2/pclen-1.0.2-arm64.apk",
+      "releaseAssetUrl": "https://github.com/Papludebnath/game-app/releases/download/v1.0.3/pclen-1.0.3-arm64.apk",
       "source": {
         "type": "local gradle build",
-        "command": ".\\gradlew.bat assembleRelease -PreactNativeArchitectures=arm64-v8a",
+        "command": "npx expo prebuild --platform android --no-install && .\\gradlew.bat assembleRelease -PreactNativeArchitectures=arm64-v8a",
         "builtAt": "2026-12-06"
       }
     }
   ],
   "previousRelease": {
-    "tag": "v1.0.1",
-    "page": "https://github.com/Papludebnath/game-app/releases/tag/v1.0.1",
-    "publishedAt": "2026-11-28",
+    "tag": "v1.0.2",
+    "page": "https://github.com/Papludebnath/game-app/releases/tag/v1.0.2",
+    "publishedAt": "2026-12-06",
+    "note": "Facebook Login and App Events; superseded because it shipped the wrong privacy copy",
     "artifacts": [
       {
-        "file": "builds/pclen-1.0.1-arm64.apk",
+        "file": "builds/pclen-1.0.2-arm64.apk",
         "nativeCode": ["arm64-v8a"],
-        "versionCode": 3,
-        "bytes": 32918035,
-        "sha256": "4935061D9B1C64E73492AB11E85DD755313911F1431CA5D1955C0E03CE3DAC59"
-      },
-      {
-        "file": "builds/pclen-1.0.1-universal.apk",
-        "nativeCode": ["arm64-v8a", "armeabi-v7a", "x86", "x86_64"],
-        "versionCode": 1,
-        "bytes": 96496311,
-        "sha256": "32F10AEB523EE9C2EDD80B9BF23F2DBB6915AE5558EB62DC3FE115A38FB97958",
-        "source": {
-          "type": "EAS cloud build",
-          "buildId": "c64cc125-3b25-46a9-908b-ba0bae61df1a"
-        }
+        "versionCode": 4,
+        "bytes": 33495853,
+        "sha256": "C4563244266F369B5C30F96D3810ACD0A52A956A7B1C45A2635010BEB8D10D19"
       }
     ]
   },
+  "earlierReleases": [
+    {
+      "tag": "v1.0.1",
+      "page": "https://github.com/Papludebnath/game-app/releases/tag/v1.0.1",
+      "publishedAt": "2026-11-28",
+      "artifacts": [
+        {
+          "file": "builds/pclen-1.0.1-arm64.apk",
+          "nativeCode": ["arm64-v8a"],
+          "versionCode": 3,
+          "bytes": 32918035,
+          "sha256": "4935061D9B1C64E73492AB11E85DD755313911F1431CA5D1955C0E03CE3DAC59"
+        },
+        {
+          "file": "builds/pclen-1.0.1-universal.apk",
+          "nativeCode": ["arm64-v8a", "armeabi-v7a", "x86", "x86_64"],
+          "versionCode": 1,
+          "bytes": 96496311,
+          "sha256": "32F10AEB523EE9C2EDD80B9BF23F2DBB6915AE5558EB62DC3FE115A38FB97958",
+          "source": {
+            "type": "EAS cloud build",
+            "buildId": "c64cc125-3b25-46a9-908b-ba0bae61df1a"
+          }
+        }
+      ]
+    }
+  ],
   "localTestBuilds": [
     {
       "file": "builds/pclen-1.0.1-arm64-fbsdk.apk",
-      "purpose": "first Facebook SDK build, superseded by builds/pclen-1.0.2-arm64.apk",
+      "purpose": "first Facebook SDK build, superseded by builds/pclen-1.0.3-arm64.apk",
       "nativeCode": ["arm64-v8a"],
       "versionCode": 3,
       "bytes": 33495793,

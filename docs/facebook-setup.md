@@ -113,8 +113,20 @@ is handled by the plugin's `scheme`, and run `npx expo prebuild --platform ios`.
 | `pclab_facebook_sign_out` | sign out | — |
 
 Automatic install/session events stay **off** (`autoLogAppEventsEnabled: false`)
-because the Settings screen promises that only explicit, user-initiated events
-leave the device. Flip it to `true` only if you accept automatic logging.
+so the only thing that leaves the device is the explicit events listed above.
+Flip it to `true` only if you accept automatic logging.
+
+## Turning events off
+
+Settings → **Facebook account** carries a **Share usage with Facebook** switch.
+It defaults to on, is stored on the device in AsyncStorage under the key
+`pclab.facebookEvents`, and every log call checks it
+(`src/facebook/facebookEventConsent.js`). Turning it off stops the spin events
+**and** the sign-in/sign-out events, and drops the SDK's analytics user id.
+
+Signing out of Facebook does not stop the events — only this switch does. The
+switch is hidden in the browser build, which has no Facebook SDK and sends
+nothing.
 
 `public_profile` is the only permission requested. `email` needs App Review;
 add it to `FACEBOOK_LOGIN_PERMISSIONS` in `src/facebook/facebookConfig.js` after
@@ -143,3 +155,10 @@ dialog; it needs the Facebook app installed and signed in on the device.
 - The web build stays unaffected: `npm run build:html` must still produce
   `game.html`, and Settings → Facebook account shows the "runs in the installed
   app" note there.
+
+## Version bumps
+
+`app.json` (`version`, `android.versionCode`) only reaches the APK through
+`npx expo prebuild --platform android --no-install`. The generated
+`android/app/build.gradle` keeps the previous numbers until that runs, so a
+release built straight after editing `app.json` ships the old versionCode.
