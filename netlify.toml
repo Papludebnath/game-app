@@ -1,0 +1,9 @@
+# Netlify serves the prebuilt folder. The app is one self-contained HTML file,
+# so there is no framework preset; `npm run build:netlify` regenerates it from
+# the Expo web export before every deploy.
+[build]
+  command = "npm run build:netlify"
+  publish = "netlify-upload"
+
+[build.environment]
+  NODE_VERSION = "22"
