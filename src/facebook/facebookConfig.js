@@ -40,7 +40,7 @@ const FACEBOOK_PAGE_BASE = 'https://www.facebook.com/';
 // The app's public Facebook Page, shown by the "Visit Facebook page" button in
 // Settings → Facebook account. Paste either the full link or only the page
 // handle; an empty value hides the button so no build links to a dead page.
-export const FACEBOOK_PAGE_URL = '';
+export const FACEBOOK_PAGE_URL = 'https://www.facebook.com/mondebnath300gmailcom';
 
 /** Turns the configured value into a browsable link, or null when unset. */
 export function getFacebookPageUrl(value = FACEBOOK_PAGE_URL) {

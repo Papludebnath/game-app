@@ -135,8 +135,9 @@ review is granted.
 
 ## Visit page button
 
-Settings → **Facebook account** ends with **Visit Facebook page**. It opens
-`FACEBOOK_PAGE_URL` from `src/facebook/facebookConfig.js`, which takes either a
+Settings → **Facebook account** ends with **Visit Facebook page**, which opens
+<https://www.facebook.com/mondebnath300gmailcom>. The value lives in
+`FACEBOOK_PAGE_URL` in `src/facebook/facebookConfig.js`, which takes either a
 full link or just the handle (`pclab` becomes `https://www.facebook.com/pclab`).
 An empty value hides the button, so a build without a page never links to a dead
 profile. The phone opens the link through `Linking`, which prefers the installed
