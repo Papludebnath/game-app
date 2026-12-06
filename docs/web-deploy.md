@@ -57,15 +57,43 @@ GitHub, and a token in history has to be revoked, not edited out.
 
 ## What is not automated
 
-The site is a drag-and-drop project, not linked to the GitHub repository, so a
-`git push` does not deploy. Two ways to change that:
+The site is still a drag-and-drop project, so `git push` does not deploy it.
+Either path below turns on Git continuous deployment; `netlify.toml` already
+carries the build command and the publish directory, so no build settings have
+to be typed in.
 
-1. Link the site to `Papludebnath/game-app` in Netlify (Site configuration →
-   Build & deploy → Link repository). `netlify.toml` already sets
-   `command = "npm run build:netlify"` and `publish = "netlify-upload"`, so the
-   build works as-is. Needs a Netlify team plan that allows the repo, and the
-   build has to run `npm ci` and the Expo export on Netlify's machines.
-2. Keep deploying from this machine with `npm run deploy:web`.
+**Path A — dashboard (no terminal)**
+
+1. Open <https://app.netlify.com/projects/tubular-sable-89ae9c> → **Project
+   configuration → Build & deploy → Continuous deployment → Link repository**.
+2. Choose **GitHub**, authorize the Netlify GitHub App, and grant it access to
+   the private repo `Papludebnath/game-app`. A private repo needs the app
+   installed on that account, not just an OAuth approval.
+3. Set the production branch to `master`.
+4. Leave the build settings as they are: Netlify reads `netlify.toml`
+   (`npm run build:netlify`, publish `netlify-upload`, Node 22).
+5. Save. The first build starts at once; later pushes show as
+   "Triggered by Git push" in the Deploys tab.
+
+**Path B — terminal**
+
+```powershell
+npx netlify init
+```
+
+Pick the existing project `tubular-sable-89ae9c`, then authorize GitHub when it
+asks. Same result as Path A.
+
+### What changes afterwards
+
+- A push to `master` publishes by itself. `npm run deploy:web` still works for a
+  hand-shipped deploy, but the next push replaces it; Netlify has no rollback, so
+  fix forward by reverting the commit.
+- Skip a build with `[skip netlify]` anywhere in the commit message.
+- Private repo: a push from an account the team does not recognise stays at
+  **Pending approval** until a Team Owner links that account to a team member.
+- `android/`, `builds/*.apk` and `credentials.json` are gitignored, so the CI
+  build never touches signing material; it only produces the web bundle.
 
 ## Agent setup (netlify.ai)
 
