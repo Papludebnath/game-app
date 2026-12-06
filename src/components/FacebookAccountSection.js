@@ -127,6 +127,16 @@ export default function FacebookAccountSection() {
         </View>
       ) : null}
 
+      {isSupported && eventsConsent.didSaveFail ? (
+        <View style={styles.noteRow}>
+          <Ionicons name="alert-circle-outline" size={16} color={palette.danger} />
+          <Text style={styles.noteText}>
+            The choice did not save on this device, so it returns to on when the
+            app restarts. Events stay off until then.
+          </Text>
+        </View>
+      ) : null}
+
       {error ? <Text style={styles.errorText}>{error}</Text> : null}
 
       {!isConfigured ? (

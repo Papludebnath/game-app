@@ -9,7 +9,9 @@ const DEFAULT_ENABLED = true;
 
 let enabled = DEFAULT_ENABLED;
 let hydrated = false;
+let saveFailed = false;
 const listeners = new Set();
+const saveListeners = new Set();
 
 function publish() {
   for (const listener of listeners) {
@@ -17,8 +19,19 @@ function publish() {
   }
 }
 
+function publishSaveState() {
+  for (const listener of saveListeners) {
+    listener(saveFailed);
+  }
+}
+
 export function isFacebookEventsEnabled() {
   return enabled;
+}
+
+/** True when the choice could not be written, so it will reset on restart. */
+export function isFacebookEventSaveFailed() {
+  return saveFailed;
 }
 
 /** Reads the stored choice once. Safe to call from several places. */
@@ -46,12 +59,18 @@ export async function setFacebookEventsEnabled(nextEnabled) {
   hydrated = true;
   publish();
 
+  const serialized = nextEnabled ? 'true' : 'false';
   try {
-    await AsyncStorage.setItem(STORAGE_KEY, nextEnabled ? 'true' : 'false');
+    await AsyncStorage.setItem(STORAGE_KEY, serialized);
+    // Read it back: a switch that looks off but silently forgets the choice
+    // would let events resume at the next launch without anyone noticing.
+    const stored = await AsyncStorage.getItem(STORAGE_KEY);
+    saveFailed = stored !== serialized;
   } catch {
-    // The choice still applies for this session.
+    saveFailed = true;
   }
 
+  publishSaveState();
   return enabled;
 }
 
@@ -62,15 +81,29 @@ export function subscribeToFacebookEventConsent(listener) {
   };
 }
 
+export function subscribeToFacebookEventSaveState(listener) {
+  saveListeners.add(listener);
+  return () => {
+    saveListeners.delete(listener);
+  };
+}
+
 export function useFacebookEventConsent() {
   const [isEnabled, setIsEnabled] = useState(enabled);
   const [isReady, setIsReady] = useState(hydrated);
+  const [didSaveFail, setDidSaveFail] = useState(saveFailed);
 
   useEffect(() => {
     let active = true;
-    const unsubscribe = subscribeToFacebookEventConsent((nextEnabled) => {
+
+    const unsubscribeEnabled = subscribeToFacebookEventConsent((nextEnabled) => {
       if (active) {
         setIsEnabled(nextEnabled);
+      }
+    });
+    const unsubscribeSave = subscribeToFacebookEventSaveState((failed) => {
+      if (active) {
+        setDidSaveFail(failed);
       }
     });
 
@@ -84,7 +117,8 @@ export function useFacebookEventConsent() {
 
     return () => {
       active = false;
-      unsubscribe();
+      unsubscribeEnabled();
+      unsubscribeSave();
     };
   }, []);
 
@@ -92,5 +126,5 @@ export function useFacebookEventConsent() {
     setFacebookEventsEnabled(nextEnabled);
   }, []);
 
-  return { isEnabled, isReady, setEnabled };
+  return { isEnabled, isReady, didSaveFail, setEnabled };
 }
