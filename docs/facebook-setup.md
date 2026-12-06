@@ -17,6 +17,7 @@ so the same code gives both **Facebook Login** and **App Events**.
 | Session context | `src/facebook/FacebookAuthProvider.js` |
 | Settings card | `src/components/FacebookAccountSection.js` |
 | Home header chip | `src/components/FacebookAccountChip.js` |
+| Facebook page button | `src/facebook/facebookPage.js`, `FACEBOOK_PAGE_URL` in `src/facebook/facebookConfig.js` |
 
 Metro resolves `*.native.js` on Android and iOS and the plain `.js` file on web,
 which keeps Meta's native SDK out of the `game.html` single-file build.
@@ -131,6 +132,16 @@ nothing.
 `public_profile` is the only permission requested. `email` needs App Review;
 add it to `FACEBOOK_LOGIN_PERMISSIONS` in `src/facebook/facebookConfig.js` after
 review is granted.
+
+## Visit page button
+
+Settings → **Facebook account** ends with **Visit Facebook page**. It opens
+`FACEBOOK_PAGE_URL` from `src/facebook/facebookConfig.js`, which takes either a
+full link or just the handle (`pclab` becomes `https://www.facebook.com/pclab`).
+An empty value hides the button, so a build without a page never links to a dead
+profile. The phone opens the link through `Linking`, which prefers the installed
+Facebook app; the web build opens a new tab so the running game is not replaced.
+The button is independent of sign-in and shows in the browser build too.
 
 ## Login behavior on Android
 

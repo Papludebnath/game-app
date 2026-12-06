@@ -1,9 +1,11 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Image, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useFacebookAuth } from '../facebook/FacebookAuthProvider';
 import { useFacebookEventConsent } from '../facebook/facebookEventConsent';
 import { applyFacebookEventConsent } from '../facebook/facebookEvents';
+import { isFacebookPageConfigured } from '../facebook/facebookConfig';
+import { openFacebookPage } from '../facebook/facebookPage';
 import { palette } from '../theme/palette';
 
 export default function FacebookAccountSection() {
@@ -19,6 +21,7 @@ export default function FacebookAccountSection() {
     signOut,
   } = useFacebookAuth();
   const eventsConsent = useFacebookEventConsent();
+  const [pageError, setPageError] = useState(null);
 
   const name = session?.name || session?.firstName || 'Facebook account';
   const signedInCopy = session?.email ? `${name} · ${session.email}` : name;
@@ -26,6 +29,13 @@ export default function FacebookAccountSection() {
   const handleConsentChange = (nextEnabled) => {
     eventsConsent.setEnabled(nextEnabled);
     applyFacebookEventConsent(nextEnabled);
+  };
+
+  const handleVisitPage = async () => {
+    const opened = await openFacebookPage();
+    setPageError(
+      opened ? null : 'The page did not open. Search for PC Lab in the Facebook app instead.',
+    );
   };
 
   return (
@@ -102,6 +112,28 @@ export default function FacebookAccountSection() {
           )}
         </>
       )}
+
+      {isFacebookPageConfigured ? (
+        <>
+          <Pressable
+            accessibilityRole="link"
+            accessibilityLabel="Visit the PC Lab Facebook page"
+            accessibilityHint="Opens the page in the Facebook app or a browser"
+            onPress={handleVisitPage}
+            style={({ pressed }) => [styles.pageButton, pressed && styles.pressed]}
+          >
+            <Ionicons name="logo-facebook" size={17} color={palette.text} />
+            <Text style={styles.pageButtonText}>Visit Facebook page</Text>
+            <Ionicons name="open-outline" size={14} color={palette.muted} />
+          </Pressable>
+          {pageError ? (
+            <View style={styles.noteRow}>
+              <Ionicons name="alert-circle-outline" size={16} color={palette.danger} />
+              <Text style={styles.noteText}>{pageError}</Text>
+            </View>
+          ) : null}
+        </>
+      ) : null}
 
       {isSupported ? (
         <View style={styles.toggleRow}>
@@ -233,6 +265,23 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   secondaryButtonText: {
+    color: palette.text,
+    fontSize: 14,
+    fontWeight: '700',
+  },
+  pageButton: {
+    minHeight: 46,
+    marginTop: 10,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: palette.border,
+    backgroundColor: palette.raised,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+  },
+  pageButtonText: {
     color: palette.text,
     fontSize: 14,
     fontWeight: '700',

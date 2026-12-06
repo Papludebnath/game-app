@@ -34,4 +34,28 @@ export function isPlaceholderAppId(appId) {
 export const FACEBOOK_APP_ID = '1048412411614233';
 
 export const isFacebookConfigured = !isPlaceholderAppId(FACEBOOK_APP_ID);
+
+const FACEBOOK_PAGE_BASE = 'https://www.facebook.com/';
+
+// The app's public Facebook Page, shown by the "Visit Facebook page" button in
+// Settings → Facebook account. Paste either the full link or only the page
+// handle; an empty value hides the button so no build links to a dead page.
+export const FACEBOOK_PAGE_URL = '';
+
+/** Turns the configured value into a browsable link, or null when unset. */
+export function getFacebookPageUrl(value = FACEBOOK_PAGE_URL) {
+  const raw = typeof value === 'string' ? value.trim() : '';
+  if (!raw) {
+    return null;
+  }
+
+  if (/^https?:\/\//i.test(raw)) {
+    return raw.replace(/^http:\/\//i, 'https://');
+  }
+
+  return FACEBOOK_PAGE_BASE + raw.replace(/^\/+/, '');
+}
+
+export const isFacebookPageConfigured = getFacebookPageUrl() !== null;
+
 export { PLACEHOLDER_APP_ID };
