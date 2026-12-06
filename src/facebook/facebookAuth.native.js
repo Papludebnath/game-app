@@ -14,6 +14,7 @@ import {
   FACEBOOK_EVENT_NAMES,
   isFacebookConfigured,
 } from './facebookConfig';
+import { isFacebookEventsEnabled } from './facebookEventConsent';
 
 const NOT_CONFIGURED_MESSAGE =
   'Facebook is not configured yet. Replace the placeholder App ID and client token in app.json, then rebuild the app.';
@@ -133,8 +134,13 @@ export async function signInToFacebook() {
 
   const profile = await Profile.getCurrentProfile().catch(() => null);
   activeFacebookUserId = token.userID;
-  AppEventsLogger.logEvent(FACEBOOK_EVENT_NAMES.signIn);
-  AppEventsLogger.setUserID(token.userID);
+
+  // Signing in is consent to attach this account, but the switch still decides
+  // whether anything leaves the device.
+  if (isFacebookEventsEnabled()) {
+    AppEventsLogger.logEvent(FACEBOOK_EVENT_NAMES.signIn);
+    AppEventsLogger.setUserID(token.userID);
+  }
 
   return { status: 'signedIn', session: mapSession(profile, token) };
 }
@@ -145,7 +151,9 @@ export function signOutOfFacebook() {
   }
   activeFacebookUserId = null;
   try {
-    AppEventsLogger.logEvent(FACEBOOK_EVENT_NAMES.signOut);
+    if (isFacebookEventsEnabled()) {
+      AppEventsLogger.logEvent(FACEBOOK_EVENT_NAMES.signOut);
+    }
     AppEventsLogger.setUserID(null);
     LoginManager.logOut();
   } catch {

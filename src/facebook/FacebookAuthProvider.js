@@ -7,6 +7,7 @@ import React, {
   useState,
 } from 'react';
 import { isFacebookConfigured } from './facebookConfig';
+import { loadFacebookEventConsent } from './facebookEventConsent';
 import {
   FACEBOOK_SUPPORTED,
   FACEBOOK_UNSUPPORTED_MESSAGE,
@@ -27,7 +28,10 @@ export function FacebookAuthProvider({ children }) {
   useEffect(() => {
     let active = true;
 
-    initializeFacebook()
+    // The stored consent has to be known before the first event is logged, so
+    // it is read alongside the SDK handshake rather than after it.
+    loadFacebookEventConsent()
+      .then(initializeFacebook)
       .then(getStoredFacebookSession)
       .then((storedSession) => {
         if (!active) {

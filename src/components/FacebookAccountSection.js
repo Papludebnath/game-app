@@ -1,7 +1,9 @@
 import React from 'react';
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useFacebookAuth } from '../facebook/FacebookAuthProvider';
+import { useFacebookEventConsent } from '../facebook/facebookEventConsent';
+import { applyFacebookEventConsent } from '../facebook/facebookEvents';
 import { palette } from '../theme/palette';
 
 export default function FacebookAccountSection() {
@@ -16,9 +18,15 @@ export default function FacebookAccountSection() {
     signIn,
     signOut,
   } = useFacebookAuth();
+  const eventsConsent = useFacebookEventConsent();
 
   const name = session?.name || session?.firstName || 'Facebook account';
   const signedInCopy = session?.email ? `${name} · ${session.email}` : name;
+
+  const handleConsentChange = (nextEnabled) => {
+    eventsConsent.setEnabled(nextEnabled);
+    applyFacebookEventConsent(nextEnabled);
+  };
 
   return (
     <View style={styles.section}>
@@ -94,6 +102,30 @@ export default function FacebookAccountSection() {
           )}
         </>
       )}
+
+      {isSupported ? (
+        <View style={styles.toggleRow}>
+          <View style={styles.toggleCopy}>
+            <Text style={styles.toggleTitle}>Share usage with Facebook</Text>
+            <Text style={styles.toggleBody}>
+              Spins, scores and cooling charges are counted without the account
+              name. Off stops every event from this device until you turn it
+              back on.
+            </Text>
+          </View>
+          <Switch
+            accessibilityRole="switch"
+            accessibilityLabel="Share usage with Facebook"
+            accessibilityState={{ checked: eventsConsent.isEnabled, disabled: !eventsConsent.isReady }}
+            value={eventsConsent.isEnabled}
+            onValueChange={handleConsentChange}
+            disabled={!eventsConsent.isReady}
+            trackColor={{ false: palette.border, true: '#12312D' }}
+            thumbColor={eventsConsent.isEnabled ? palette.primary : palette.muted}
+            ios_backgroundColor={palette.border}
+          />
+        </View>
+      ) : null}
 
       {error ? <Text style={styles.errorText}>{error}</Text> : null}
 
@@ -197,6 +229,29 @@ const styles = StyleSheet.create({
   },
   pressed: {
     opacity: 0.75,
+  },
+  toggleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    marginTop: 12,
+    paddingTop: 12,
+    borderTopWidth: 1,
+    borderTopColor: palette.border,
+  },
+  toggleCopy: {
+    flex: 1,
+  },
+  toggleTitle: {
+    color: palette.text,
+    fontSize: 14,
+    fontWeight: '700',
+  },
+  toggleBody: {
+    color: palette.muted,
+    fontSize: 12,
+    lineHeight: 18,
+    marginTop: 4,
   },
   errorText: {
     color: palette.danger,

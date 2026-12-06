@@ -3,9 +3,32 @@
 
 import { AppEventsLogger } from 'react-native-fbsdk-next';
 import { FACEBOOK_EVENT_NAMES } from './facebookConfig';
+import { isFacebookEventsEnabled } from './facebookEventConsent';
 import { getFacebookUserId } from './facebookAuth';
 
+// Keeps the SDK's analytics user id in step with the "Share usage with
+// Facebook" switch: turning it off drops the id so later events carry nothing.
+export function applyFacebookEventConsent(nextEnabled) {
+  try {
+    if (!nextEnabled) {
+      AppEventsLogger.setUserID(null);
+      return;
+    }
+
+    const userId = getFacebookUserId();
+    if (userId) {
+      AppEventsLogger.setUserID(userId);
+    }
+  } catch {
+    // A build without the SDK has nothing to reset.
+  }
+}
+
 export function logFacebookEvent(name, parameters) {
+  if (!isFacebookEventsEnabled()) {
+    return;
+  }
+
   try {
     if (parameters) {
       AppEventsLogger.logEvent(name, parameters);
