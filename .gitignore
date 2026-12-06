@@ -43,3 +43,6 @@ credentials.json
 
 # downloaded release artifacts
 builds/*.apk
+
+# Netlify CLI local state (site link and deploy metadata)
+.netlify/
