@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import FacebookAccountSection from '../components/FacebookAccountSection';
 
 export default function SettingsScreen() {
   const [history, setHistory] = useState(true);
@@ -10,6 +11,8 @@ export default function SettingsScreen() {
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
       <Text style={styles.eyebrow}>Privacy & storage</Text>
       <Text style={styles.title}>Settings</Text>
+
+      <FacebookAccountSection />
 
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>Local diagnostics</Text>
@@ -27,7 +30,7 @@ export default function SettingsScreen() {
         <Text style={styles.sectionTitle}>Privacy summary</Text>
         <View style={styles.infoRow}><Ionicons name="phone-portrait-outline" size={18} color="#19D3B4" /><Text style={styles.infoText}>Diagnostics run on the phone</Text></View>
         <View style={styles.infoRow}><Ionicons name="location-outline" size={18} color="#61A5FF" /><Text style={styles.infoText}>Foreground location only</Text></View>
-        <View style={styles.infoRow}><Ionicons name="cloud-offline-outline" size={18} color="#91A19D" /><Text style={styles.infoText}>No account or cloud login required</Text></View>
+        <View style={styles.infoRow}><Ionicons name="logo-facebook" size={18} color="#91A19D" /><Text style={styles.infoText}>Facebook sign-in is optional. App events leave the device only after you sign in</Text></View>
       </View>
 
       <Pressable style={styles.resetButton}><Text style={styles.resetText}>Clear local history</Text></Pressable>

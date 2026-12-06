@@ -9,6 +9,8 @@ import {
 } from 'react-native';
 import EnergyMeter from '../components/EnergyMeter';
 import OrbitPlayfield from '../components/OrbitPlayfield';
+import FacebookAccountChip from '../components/FacebookAccountChip';
+import { logSpinFinished, logSpinStarted } from '../facebook/facebookEvents';
 import {
   clamp,
   getEnergyLabel,
@@ -61,6 +63,7 @@ export default function GameScreen({ onDarkMatterCollected, visible }) {
   const xenonRef = useRef(0);
   const displayedXenonRef = useRef(0);
   const energyRef = useRef(0);
+  const scoreRef = useRef(0);
 
   const energyLabel = useMemo(() => getEnergyLabel(energy / 100), [energy]);
   const binaryScore = useMemo(() => toBinaryScore(score), [score]);
@@ -72,6 +75,11 @@ export default function GameScreen({ onDarkMatterCollected, visible }) {
     energyRef.current = updated;
     setEnergy(updated);
   }, []);
+
+  // The spin timer closes over refs, so keep the latest score readable there.
+  useEffect(() => {
+    scoreRef.current = score;
+  }, [score]);
 
   useEffect(() => {
     if (!autoSpinActive) {
@@ -88,7 +96,15 @@ export default function GameScreen({ onDarkMatterCollected, visible }) {
         return;
       }
       spinCompletedRef.current = true;
-      setSpinNumber(generateUniqueSpinNumber(usedSpinNumbersRef.current));
+      const completedSpinNumber = generateUniqueSpinNumber(
+        usedSpinNumbersRef.current,
+      );
+      setSpinNumber(completedSpinNumber);
+      logSpinFinished({
+        score: scoreRef.current,
+        spinNumber: completedSpinNumber,
+        companyMatch: getCompanyForSpinNumber(completedSpinNumber),
+      });
     };
 
     const animate = () => {
@@ -295,6 +311,7 @@ export default function GameScreen({ onDarkMatterCollected, visible }) {
     xenonRef.current = 0;
     displayedXenonRef.current = 0;
     setCoolReverseEnabled(false);
+    logSpinStarted({ startingScore: score, toolEnergy: Math.round(energy) });
   };
 
   const toggleCoolReverse = () => {
@@ -313,7 +330,12 @@ export default function GameScreen({ onDarkMatterCollected, visible }) {
   return (
     <View style={[styles.screen, !visible && styles.hidden]}>
       <View style={styles.header}>
-        <Text style={styles.label}>Working Tool</Text>
+        <View style={styles.headerIdentity}>
+          <FacebookAccountChip />
+          <Text style={styles.label} numberOfLines={1}>
+            Working Tool
+          </Text>
+        </View>
         <View style={styles.scoreBlock}>
           <Text
             accessibilityLabel={`Binary tool score ${binaryScore}, decimal ${score}`}
@@ -445,13 +467,21 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'flex-end',
+    gap: 8,
     marginBottom: 10,
+  },
+  headerIdentity: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    flexShrink: 1,
   },
   label: {
     color: '#91A19D',
     letterSpacing: 1.2,
     textTransform: 'uppercase',
     fontSize: 12,
+    flexShrink: 1,
   },
   score: {
     color: '#FF6A4D',

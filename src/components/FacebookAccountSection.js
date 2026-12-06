@@ -1,0 +1,217 @@
+import React from 'react';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { useFacebookAuth } from '../facebook/FacebookAuthProvider';
+import { palette } from '../theme/palette';
+
+export default function FacebookAccountSection() {
+  const {
+    isSignedIn,
+    isSupported,
+    isConfigured,
+    pending,
+    error,
+    session,
+    unsupportedMessage,
+    signIn,
+    signOut,
+  } = useFacebookAuth();
+
+  const name = session?.name || session?.firstName || 'Facebook account';
+  const signedInCopy = session?.email ? `${name} · ${session.email}` : name;
+
+  return (
+    <View style={styles.section}>
+      <Text style={styles.sectionTitle}>Facebook account</Text>
+
+      {isSignedIn ? (
+        <>
+          <View style={styles.identityRow}>
+            {session?.imageUrl ? (
+              <Image
+                source={{ uri: session.imageUrl }}
+                style={styles.avatar}
+                accessible={false}
+              />
+            ) : (
+              <View style={[styles.avatar, styles.avatarFallback]}>
+                <Ionicons name="person" size={20} color={palette.primary} />
+              </View>
+            )}
+            <View style={styles.identityCopy}>
+              <Text style={styles.identityName} numberOfLines={1}>
+                {name}
+              </Text>
+              <Text style={styles.identityMeta} numberOfLines={1}>
+                {signedInCopy}
+              </Text>
+            </View>
+          </View>
+          <Text style={styles.body}>
+            Spins and scores are sent as Facebook app events for this account.
+            Signing out stops the events.
+          </Text>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Sign out of Facebook"
+            onPress={signOut}
+            style={({ pressed }) => [styles.secondaryButton, pressed && styles.pressed]}
+          >
+            <Text style={styles.secondaryButtonText}>Sign out</Text>
+          </Pressable>
+        </>
+      ) : (
+        <>
+          <Text style={styles.body}>
+            Optional. Connect a Facebook account to attach spins, scores and
+            detection counts to it on Meta Events Manager.
+          </Text>
+          {isSupported ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Continue with Facebook"
+              accessibilityState={{ disabled: pending, busy: pending }}
+              disabled={pending}
+              onPress={signIn}
+              style={({ pressed }) => [
+                styles.primaryButton,
+                (pressed || pending) && styles.pressed,
+                pending && styles.primaryButtonBusy,
+              ]}
+            >
+              <Ionicons name="logo-facebook" size={18} color={palette.primaryInk} />
+              <Text style={styles.primaryButtonText}>
+                {pending ? 'Opening Facebook…' : 'Continue with Facebook'}
+              </Text>
+            </Pressable>
+          ) : (
+            <View style={styles.noteRow}>
+              <Ionicons name="information-circle-outline" size={16} color={palette.muted} />
+              <Text style={styles.noteText}>{unsupportedMessage}</Text>
+            </View>
+          )}
+        </>
+      )}
+
+      {error ? <Text style={styles.errorText}>{error}</Text> : null}
+
+      {!isConfigured ? (
+        <View style={styles.noteRow}>
+          <Ionicons name="key-outline" size={16} color={palette.danger} />
+          <Text style={styles.noteText}>
+            App ID is still the placeholder. See docs/facebook-setup.md, then
+            rebuild the app.
+          </Text>
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  section: {
+    backgroundColor: palette.surface,
+    borderWidth: 1,
+    borderColor: palette.border,
+    borderRadius: 10,
+    padding: 14,
+    marginBottom: 12,
+  },
+  sectionTitle: {
+    color: palette.text,
+    fontSize: 16,
+    fontWeight: '800',
+    marginBottom: 4,
+  },
+  body: {
+    color: palette.muted,
+    fontSize: 12,
+    lineHeight: 18,
+    marginTop: 8,
+  },
+  identityRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    marginTop: 10,
+  },
+  avatar: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+  },
+  avatarFallback: {
+    backgroundColor: palette.raised,
+    borderWidth: 1,
+    borderColor: '#1D5E55',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  identityCopy: {
+    flex: 1,
+  },
+  identityName: {
+    color: palette.text,
+    fontSize: 15,
+    fontWeight: '700',
+  },
+  identityMeta: {
+    color: palette.muted,
+    fontSize: 12,
+    marginTop: 2,
+  },
+  primaryButton: {
+    minHeight: 46,
+    marginTop: 12,
+    borderRadius: 8,
+    backgroundColor: palette.primary,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+  },
+  primaryButtonBusy: {
+    backgroundColor: '#2F4D49',
+  },
+  primaryButtonText: {
+    color: palette.primaryInk,
+    fontSize: 14,
+    fontWeight: '800',
+  },
+  secondaryButton: {
+    minHeight: 46,
+    marginTop: 12,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: palette.border,
+    backgroundColor: palette.raised,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  secondaryButtonText: {
+    color: palette.text,
+    fontSize: 14,
+    fontWeight: '700',
+  },
+  pressed: {
+    opacity: 0.75,
+  },
+  errorText: {
+    color: palette.danger,
+    fontSize: 12,
+    lineHeight: 18,
+    marginTop: 10,
+  },
+  noteRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 8,
+    marginTop: 10,
+  },
+  noteText: {
+    flex: 1,
+    color: palette.muted,
+    fontSize: 12,
+    lineHeight: 18,
+  },
+});

@@ -2,7 +2,7 @@
   "expo": {
     "name": "PC Lab",
     "slug": "paplu-debnath",
-    "version": "1.0.1",
+    "version": "1.0.2",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
@@ -21,6 +21,18 @@
         {
           "locationWhenInUsePermission": "PC Lab uses location only while the app is open to check Wi-Fi and network permissions."
         }
+      ],
+      [
+        "react-native-fbsdk-next",
+        {
+          "appID": "1048412411614233",
+          "clientToken": "22045d404a004f8290485bf9a81381bd",
+          "displayName": "PC Lab",
+          "scheme": "fb1048412411614233",
+          "advertiserIDCollectionEnabled": false,
+          "autoLogAppEventsEnabled": false,
+          "isAutoInitEnabled": true
+        }
       ]
     ],
     "ios": {
@@ -28,7 +40,7 @@
     },
     "android": {
       "package": "com.pclen.radiolab",
-      "versionCode": 3,
+      "versionCode": 4,
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/android-icon-foreground.png",
