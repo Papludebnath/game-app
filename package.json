@@ -32,6 +32,7 @@
     "build:web": "expo export --platform web && workbox generateSW workbox-config.cjs",
     "build:netlify": "npm run build:html && node scripts/prepare-netlify.cjs",
     "deploy:web": "npm run build:netlify && netlify deploy --prod --dir=netlify-upload --site=3c77fae7-7796-47a5-8e9c-f410069c29b9",
+    "serve:apk": "node scripts/serve-apk.cjs 8765",
     "test": "jest --watch=false",
     "lint": "eslint src"
   },
