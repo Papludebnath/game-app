@@ -49,3 +49,6 @@ builds/*.apk
 
 # local mirror of the Netlify agent skills; the originals live in .agents/skills
 .kombai/skills/
+
+# Kombai workspace scratch (screenshots and files pulled off a device)
+.kombai/tmp/
