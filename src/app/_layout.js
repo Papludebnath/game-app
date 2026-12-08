@@ -50,6 +50,7 @@ export default function Layout() {
               const icons = {
                 index: 'speedometer-outline',
                 'network-tools': 'wifi-outline',
+                wallet: 'wallet-outline',
                 troubleshooting: 'construct-outline',
                 settings: 'settings-outline',
               };
@@ -59,6 +60,7 @@ export default function Layout() {
         >
           <Tabs.Screen name="index" options={{ title: 'PC Lab' }} />
           <Tabs.Screen name="network-tools" options={{ title: 'Network' }} />
+          <Tabs.Screen name="wallet" options={{ title: 'Wallet' }} />
           <Tabs.Screen name="troubleshooting" options={{ title: 'Help' }} />
           <Tabs.Screen name="settings" options={{ title: 'Settings' }} />
         </Tabs>

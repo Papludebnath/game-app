@@ -58,22 +58,20 @@ const recommendations = [
 export default function NetworkToolScreen({
   visible,
   darkMatterCount,
-  onSpendDarkMatter,
 }) {
   const networkState = Network.useNetworkState();
   const networkStatus = getNetworkStatus(networkState);
   const isConnected = networkState?.isConnected === true;
-  const [unlockedTip, setUnlockedTip] = useState(null);
-  const [nextTipIndex, setNextTipIndex] = useState(0);
+  const [selectedTipIndex, setSelectedTipIndex] = useState(null);
 
-  const useDarkMatterPoint = () => {
-    if (darkMatterCount <= 0) {
-      return;
-    }
-    onSpendDarkMatter();
-    setUnlockedTip(recommendations[nextTipIndex]);
-    setNextTipIndex((nextTipIndex + 1) % recommendations.length);
+  const revealTip = () => {
+    // Tips are free now: points are kept for the wallet payout.
+    setSelectedTipIndex((previous) =>
+      previous === null ? 0 : (previous + 1) % recommendations.length,
+    );
   };
+  const unlockedTip =
+    selectedTipIndex === null ? null : recommendations[selectedTipIndex];
 
   return (
     <ScrollView
@@ -129,8 +127,8 @@ export default function NetworkToolScreen({
       <View style={styles.notice}>
         <Text style={styles.noticeTitle}>How this tool works</Text>
         <Text style={styles.noticeBody}>
-          This tool checks your active network and internet availability. Use points
-          collected in the radio tool to unlock practical tips for spotting network
+          This tool checks your active network and internet availability. Points
+          collected in the radio tool unlock practical tips for spotting network
           bottlenecks and improving your connection. The advice also works without
           Wi-Fi, but it cannot change mobile data speed provided by your carrier or
           device radio power.
@@ -145,16 +143,16 @@ export default function NetworkToolScreen({
           </View>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Use one matter point to reveal a practical network tip"
+            accessibilityLabel="Reveal a practical network tip"
             disabled={darkMatterCount <= 0}
-            onPress={useDarkMatterPoint}
+            onPress={revealTip}
             style={({ pressed }) => [
               styles.usePointButton,
               darkMatterCount <= 0 && styles.usePointButtonDisabled,
               pressed && styles.usePointButtonPressed,
             ]}
           >
-            <Text style={styles.usePointButtonText}>Use 1 point</Text>
+            <Text style={styles.usePointButtonText}>Reveal tip</Text>
           </Pressable>
         </View>
         {unlockedTip ? (
@@ -165,7 +163,8 @@ export default function NetworkToolScreen({
           </Text>
         )}
         <Text style={styles.resourceDisclaimer}>
-          Points unlock advice only; they do not change radio power or Wi-Fi signal.
+          Tips are free and never spend points. Points stay in the wallet for the
+          payout; they do not change radio power or Wi-Fi signal.
         </Text>
       </View>
 

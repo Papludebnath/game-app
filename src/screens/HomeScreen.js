@@ -10,9 +10,6 @@ export default function HomeScreen() {
   const collectDarkMatter = useCallback((amount) => {
     setDarkMatterCount((count) => count + amount);
   }, []);
-  const spendDarkMatter = useCallback(() => {
-    setDarkMatterCount((count) => Math.max(0, count - 1));
-  }, []);
 
   return (
     <View style={styles.screen}>
@@ -24,7 +21,6 @@ export default function HomeScreen() {
         <NetworkToolScreen
           visible={activeTab === 'tool'}
           darkMatterCount={darkMatterCount}
-          onSpendDarkMatter={spendDarkMatter}
         />
       </View>
       <View style={styles.tabBar}>
