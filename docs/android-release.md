@@ -76,8 +76,8 @@ The phone's screen must be awake and unlocked, or MIUI answers
 
 ## 5. Publish to GitHub
 
-Create the release over the REST API and upload the APK with **curl**, not
-PowerShell's `Invoke-RestMethod -InFile`:
+`tools/release/publish-release.ps1` creates the release and uploads the APK with
+curl (step-by-step below shows what it does):
 
 ```powershell
 $tok = ((("protocol=https`nhost=github.com`n`n" | git credential fill)) |
@@ -92,11 +92,15 @@ curl.exe -4 --http1.1 --data-binary "@builds\pclen-<version>-arm64.apk" -X POST 
 
 - `-4` is required: IPv6 is broken on this network
 - a 33 MB upload takes anywhere from 3 to 26 minutes; while the progress bar
-  moves, let it finish
+  moves, let it finish — run the script from a background process, because a
+  foreground terminal call is cut at 120 s
 - compare the `digest` GitHub returns with the local SHA-256 instead of
   downloading the asset back
 - the repo is private, so release links only open for a signed-in account with
   access
+- Windows PowerShell 5.1 writes a BOM with `-Encoding UTF8`; GitHub answers
+  `Problems parsing JSON`. Write the upload payload with `UTF8Encoding($false)`
+  instead
 
 ## 6. Record it
 

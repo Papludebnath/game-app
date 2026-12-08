@@ -1,12 +1,12 @@
 {
   "release": {
-    "tag": "v1.0.4",
-    "name": "PC Lab 1.0.4",
-    "id": 471892287,
-    "page": "https://github.com/Papludebnath/game-app/releases/tag/v1.0.4",
+    "tag": "v1.0.5",
+    "name": "PC Lab 1.0.5",
+    "id": 473502939,
+    "page": "https://github.com/Papludebnath/game-app/releases/tag/v1.0.5",
     "visibility": "private - asset URLs require a signed-in GitHub account with access",
-    "publishedAt": "2026-12-07",
-    "notes": "Adds the Visit Facebook page button in Settings and makes the Share usage with Facebook switch verify that its value was stored"
+    "publishedAt": "2026-12-08",
+    "notes": "Adds the Wallet tab with the Zeroone payout destination, the UPI QR from gateway 8837067830@ptyes, and payout requests that never destroy collected points; network tips no longer spend a point"
   },
   "applicationLabel": "PC Lab",
   "package": "com.pclen.radiolab",
@@ -15,33 +15,39 @@
   "targetSdkVersion": 36,
   "compileSdkVersion": 37,
   "signingCertificateSha256": "ef706940a2cfc4911c17b485a9ba3ad085e0d0abfc5a669fb6ede1dcef17d115",
-  "pendingRelease": {
-    "name": "PC Lab 1.0.5",
-    "publishedAt": null,
-    "note": "Wallet tab with the Zeroone payout destination and the UPI QR from gateway 8837067830@ptyes; payout requests never destroy collected points; network tips no longer spend a point. Built and installed over USB on 2026-12-08, not yet published to GitHub.",
-    "artifacts": [
-      {
-        "file": "builds/pclen-1.0.5-arm64.apk",
-        "nativeCode": ["arm64-v8a"],
-        "versionCode": 7,
-        "versionName": "1.0.5",
-        "bytes": 33586181,
-        "sha256": "79ACA756C62B709AA812CFEDC219659CA3DB42694E92C5C7CC36CE67506D274E",
-        "facebookKeyHash": "BDD1cdS+9yxm6Pj52b90xntb5Qs=",
-        "releaseAssetUrl": null,
-        "source": {
-          "type": "local gradle build",
-          "command": "npx expo prebuild --platform android --no-install && .\\gradlew.bat assembleRelease -PreactNativeArchitectures=arm64-v8a",
-          "builtAt": "2026-12-08",
-          "installedOn": "Redmi Note 9 Pro via adb push + pm install -r -t (2026-12-08)"
-        }
-      }
-    ]
-  },
   "artifacts": [
     {
+      "file": "builds/pclen-1.0.5-arm64.apk",
+      "nativeCode": [
+        "arm64-v8a"
+      ],
+      "versionCode": 7,
+      "versionName": "1.0.5",
+      "bytes": 33586181,
+      "sha256": "79ACA756C62B709AA812CFEDC219659CA3DB42694E92C5C7CC36CE67506D274E",
+      "assetId": 849828523,
+      "facebookKeyHash": "BDD1cdS+9yxm6Pj52b90xntb5Qs=",
+      "releaseAssetUrl": "https://github.com/Papludebnath/game-app/releases/download/v1.0.5/pclen-1.0.5-arm64.apk",
+      "source": {
+        "type": "local gradle build",
+        "command": "npx expo prebuild --platform android --no-install && .\\gradlew.bat assembleRelease -PreactNativeArchitectures=arm64-v8a",
+        "builtAt": "2026-12-08",
+        "installedOn": "Redmi Note 9 Pro via adb push + pm install -r -t (2026-12-08)"
+      }
+    }
+  ],
+  "previousRelease": {
+    "tag": "v1.0.4",
+    "id": 471892287,
+    "page": "https://github.com/Papludebnath/game-app/releases/tag/v1.0.4",
+    "publishedAt": "2026-12-07",
+    "note": "Adds the Visit Facebook page button in Settings and makes the Share usage with Facebook switch verify that its value was stored",
+    "artifacts": [
+    {
       "file": "builds/pclen-1.0.4-arm64.apk",
-      "nativeCode": ["arm64-v8a"],
+      "nativeCode": [
+        "arm64-v8a"
+      ],
       "versionCode": 6,
       "versionName": "1.0.4",
       "bytes": 33514589,
@@ -55,24 +61,27 @@
         "builtAt": "2026-12-07"
       }
     }
-  ],
-  "previousRelease": {
-    "tag": "v1.0.3",
-    "id": 471064520,
-    "page": "https://github.com/Papludebnath/game-app/releases/tag/v1.0.3",
-    "publishedAt": "2026-12-06",
-    "note": "Added the Share usage with Facebook switch and lifted the web tab bar clear of the Netlify badge",
-    "artifacts": [
-      {
-        "file": "builds/pclen-1.0.3-arm64.apk",
-        "nativeCode": ["arm64-v8a"],
-        "versionCode": 5,
-        "bytes": 33510513,
-        "sha256": "0A6567533A9E8EEF69735F81F15029A319DE823F9BA1296736D9AD518DA453B1"
-      }
     ]
   },
   "earlierReleases": [
+    {
+      "tag": "v1.0.3",
+      "id": 471064520,
+      "page": "https://github.com/Papludebnath/game-app/releases/tag/v1.0.3",
+      "publishedAt": "2026-12-06",
+      "note": "Added the Share usage with Facebook switch and lifted the web tab bar clear of the Netlify badge",
+      "artifacts": [
+        {
+          "file": "builds/pclen-1.0.3-arm64.apk",
+          "nativeCode": [
+            "arm64-v8a"
+          ],
+          "versionCode": 5,
+          "bytes": 33510513,
+          "sha256": "0A6567533A9E8EEF69735F81F15029A319DE823F9BA1296736D9AD518DA453B1"
+        }
+      ]
+    },
     {
       "tag": "v1.0.2",
       "id": 471034638,
@@ -82,7 +91,9 @@
       "artifacts": [
         {
           "file": "builds/pclen-1.0.2-arm64.apk",
-          "nativeCode": ["arm64-v8a"],
+          "nativeCode": [
+            "arm64-v8a"
+          ],
           "versionCode": 4,
           "bytes": 33495853,
           "sha256": "C4563244266F369B5C30F96D3810ACD0A52A956A7B1C45A2635010BEB8D10D19"
@@ -96,14 +107,21 @@
       "artifacts": [
         {
           "file": "builds/pclen-1.0.1-arm64.apk",
-          "nativeCode": ["arm64-v8a"],
+          "nativeCode": [
+            "arm64-v8a"
+          ],
           "versionCode": 3,
           "bytes": 32918035,
           "sha256": "4935061D9B1C64E73492AB11E85DD755313911F1431CA5D1955C0E03CE3DAC59"
         },
         {
           "file": "builds/pclen-1.0.1-universal.apk",
-          "nativeCode": ["arm64-v8a", "armeabi-v7a", "x86", "x86_64"],
+          "nativeCode": [
+            "arm64-v8a",
+            "armeabi-v7a",
+            "x86",
+            "x86_64"
+          ],
           "versionCode": 1,
           "bytes": 96496311,
           "sha256": "32F10AEB523EE9C2EDD80B9BF23F2DBB6915AE5558EB62DC3FE115A38FB97958",
@@ -119,7 +137,9 @@
     {
       "file": "builds/pclen-1.0.1-arm64-fbsdk.apk",
       "purpose": "first Facebook SDK build, superseded by builds/pclen-1.0.3-arm64.apk",
-      "nativeCode": ["arm64-v8a"],
+      "nativeCode": [
+        "arm64-v8a"
+      ],
       "versionCode": 3,
       "bytes": 33495793,
       "sha256": "25ABB6D693245EEDCAD7F74F275CFA2605DD068F1909134FBA1FDAA11A2DABC0",
