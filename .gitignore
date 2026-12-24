@@ -52,3 +52,11 @@ builds/*.apk
 
 # Kombai workspace scratch (screenshots and files pulled off a device)
 .kombai/tmp/
+
+# local release/build scratch
+release-1.0.21.log
+release-1.0.21-state.json
+build-status.txt
+build-release.log
+tools/release/_*.ps1
+tools/release/_*.cjs

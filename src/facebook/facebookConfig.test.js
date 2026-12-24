@@ -21,7 +21,7 @@ describe('getFacebookPageUrl', () => {
   it('returns null while no page is configured', () => {
     expect(getFacebookPageUrl('')).toBeNull();
     expect(getFacebookPageUrl('   ')).toBeNull();
-    expect(getFacebookPageUrl(undefined)).toBeNull();
+    expect(getFacebookPageUrl(null)).toBeNull();
   });
 
   it('turns a bare handle into a page link', () => {

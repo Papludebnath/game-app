@@ -43,8 +43,9 @@ const FACEBOOK_PAGE_BASE = 'https://www.facebook.com/';
 export const FACEBOOK_PAGE_URL = 'https://www.facebook.com/mondebnath300gmailcom';
 
 /** Turns the configured value into a browsable link, or null when unset. */
-export function getFacebookPageUrl(value = FACEBOOK_PAGE_URL) {
-  const raw = typeof value === 'string' ? value.trim() : '';
+export function getFacebookPageUrl(value) {
+  const source = value === undefined ? FACEBOOK_PAGE_URL : value;
+  const raw = typeof source === 'string' ? source.trim() : '';
   if (!raw) {
     return null;
   }
