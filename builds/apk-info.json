@@ -1,20 +1,36 @@
 {
   "release": {
-    "tag": "v1.0.23",
-    "name": "PC Lab 1.0.23",
+    "tag": "v1.0.24",
+    "name": "PC Lab 1.0.24",
     "page": "",
     "visibility": "not yet published to GitHub",
     "publishedAt": "",
-    "notes": "Spin sound: the drone/sweep layer now holds the LEFT ear 2 seconds longer per 5 s cycle (SWEEP_LEFT_EXTRA_SECONDS 1 → 2: left ~3.48 s, right ~1.52 s; centre crossings at ~1.92 s and ~3.43 s), so the drone stays in the left ear for two more seconds; other layers (spring ring on every boom beat, drone 0.46, om opposite pan, boom, hum, pin) unchanged; peak 0.956 with no clipping; built and installed over 1.0.22 on the phone (versionCode 25)"
+    "notes": "Spin sound: the spring ring that rides on each 2 s boom beat is quieter (SPRING_RING_GAIN 0.62 → 0.38) so it blends into the boom instead of reading as a separate sound; the opening ring at 0 s keeps full level; everything else (drone 0.46, left ear held 2 s longer, boom, om, hum, pin) unchanged; peak 0.931 with no clipping; built and installed over 1.0.23 on the phone (versionCode 26)"
   },
   "applicationLabel": "PC Lab",
   "package": "com.pclen.radiolab",
-  "versionName": "1.0.23",
+  "versionName": "1.0.24",
   "minSdkVersion": 24,
   "targetSdkVersion": 36,
   "compileSdkVersion": 37,
   "signingCertificateSha256": "ef706940a2cfc4911c17b485a9ba3ad085e0d0abfc5a669fb6ede1dcef17d115",
   "artifacts": [
+    {
+      "file": "builds/pclen-1.0.24-arm64.apk",
+      "nativeCode": [
+        "arm64-v8a"
+      ],
+      "versionCode": 26,
+      "versionName": "1.0.24",
+      "bytes": 50581248,
+      "sha256": "D01FDDA7B639ADBDAD7D811C6BB502A728A5525CD68C8D96ECC6812DDC151B88",
+      "source": {
+        "type": "local gradle build",
+        "command": "npx expo prebuild --platform android --no-install && .\\gradlew.bat assembleRelease -PreactNativeArchitectures=arm64-v8a",
+        "builtAt": "2026-12-25",
+        "installedOn": "Redmi Note 9 Pro via adb push + pm install -r -t (2026-12-25)"
+      }
+    },
     {
       "file": "builds/pclen-1.0.23-arm64.apk",
       "nativeCode": [
@@ -30,41 +46,25 @@
         "builtAt": "2026-12-25",
         "installedOn": "Redmi Note 9 Pro via adb push + pm install -r -t (2026-12-25)"
       }
-    },
-    {
-      "file": "builds/pclen-1.0.22-arm64.apk",
-      "nativeCode": [
-        "arm64-v8a"
-      ],
-      "versionCode": 24,
-      "versionName": "1.0.22",
-      "bytes": 50581220,
-      "sha256": "D75093FE495C5BA904619F6DFEA7C143C83D2D40EB995FB7DFB844B15642C90A",
-      "source": {
-        "type": "local gradle build",
-        "command": "npx expo prebuild --platform android --no-install && .\\gradlew.bat assembleRelease -PreactNativeArchitectures=arm64-v8a",
-        "builtAt": "2026-12-25",
-        "installedOn": "Redmi Note 9 Pro via adb push + pm install -r -t (2026-12-25)"
-      }
     }
   ],
   "previousRelease": {
-    "tag": "v1.0.22",
-    "name": "PC Lab 1.0.22",
+    "tag": "v1.0.23",
+    "name": "PC Lab 1.0.23",
     "page": "",
     "visibility": "not yet published to GitHub",
     "publishedAt": "",
-    "note": "Spin sound: the bright spring ring now fires on every 2 s boom beat (it sits just before each boom, SPRING_LENGTH 2 s, SPRING_RING_GAIN 0.62) with faster, higher up-down flutter (46 Hz, ±62 % gain, ±10 % pitch), so the spring boings up and down quickly before each boom; drone raised (DRONE_GAIN 0.38 → 0.46) so it reads clearer; the sweep keeps holding the left ear 1 s longer per 5 s cycle (left 2.98 s, right 2.02 s); peak 0.951 with no clipping; built and installed over 1.0.21 on the phone (versionCode 24)",
+    "note": "Spin sound: the drone/sweep layer now holds the LEFT ear 2 seconds longer per 5 s cycle (SWEEP_LEFT_EXTRA_SECONDS 1 → 2: left ~3.48 s, right ~1.52 s; centre crossings at ~1.92 s and ~3.43 s), so the drone stays in the left ear for two more seconds; other layers (spring ring on every boom beat, drone 0.46, om opposite pan, boom, hum, pin) unchanged; peak 0.956 with no clipping; built and installed over 1.0.22 on the phone (versionCode 25)",
     "artifacts": [
       {
-        "file": "builds/pclen-1.0.22-arm64.apk",
+        "file": "builds/pclen-1.0.23-arm64.apk",
         "nativeCode": [
           "arm64-v8a"
         ],
-        "versionCode": 24,
-        "versionName": "1.0.22",
-        "bytes": 50581220,
-        "sha256": "D75093FE495C5BA904619F6DFEA7C143C83D2D40EB995FB7DFB844B15642C90A",
+        "versionCode": 25,
+        "versionName": "1.0.23",
+        "bytes": 50581224,
+        "sha256": "C3EFD9586D76E927F132940C0C9034F175A382028DBBF683A0F4426A50A965BC",
         "source": {
           "type": "local gradle build",
           "command": "npx expo prebuild --platform android --no-install && .\\gradlew.bat assembleRelease -PreactNativeArchitectures=arm64-v8a",
@@ -75,6 +75,32 @@
     ]
   },
   "earlierReleases": [
+    {
+      "tag": "v1.0.22",
+      "name": "PC Lab 1.0.22",
+      "page": "",
+      "visibility": "not yet published to GitHub",
+      "publishedAt": "",
+      "note": "Spin sound: the bright spring ring now fires on every 2 s boom beat (it sits just before each boom, SPRING_LENGTH 2 s, SPRING_RING_GAIN 0.62) with faster, higher up-down flutter (46 Hz, ±62 % gain, ±10 % pitch), so the spring boings up and down quickly before each boom; drone raised (DRONE_GAIN 0.38 → 0.46) so it reads clearer; the sweep keeps holding the left ear 1 s longer per 5 s cycle (left 2.98 s, right 2.02 s); peak 0.951 with no clipping; built and installed over 1.0.21 on the phone (versionCode 24)",
+      "artifacts": [
+        {
+          "file": "builds/pclen-1.0.22-arm64.apk",
+          "nativeCode": [
+            "arm64-v8a"
+          ],
+          "versionCode": 24,
+          "versionName": "1.0.22",
+          "bytes": 50581220,
+          "sha256": "D75093FE495C5BA904619F6DFEA7C143C83D2D40EB995FB7DFB844B15642C90A",
+          "source": {
+            "type": "local gradle build",
+            "command": "npx expo prebuild --platform android --no-install && .\\gradlew.bat assembleRelease -PreactNativeArchitectures=arm64-v8a",
+            "builtAt": "2026-12-25",
+            "installedOn": "Redmi Note 9 Pro via adb push + pm install -r -t (2026-12-25)"
+          }
+        }
+      ]
+    },
     {
       "tag": "v1.0.21",
       "name": "PC Lab 1.0.21",

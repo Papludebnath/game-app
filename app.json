@@ -2,7 +2,7 @@
   "expo": {
     "name": "PC Lab",
     "slug": "paplu-debnath",
-    "version": "1.0.23",
+    "version": "1.0.24",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
@@ -47,7 +47,7 @@
     },
     "android": {
       "package": "com.pclen.radiolab",
-      "versionCode": 25,
+      "versionCode": 26,
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/android-icon-foreground.png",

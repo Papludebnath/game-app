@@ -576,7 +576,7 @@ const SPRING_FAST_PITCH_HZ = 46; // fast up-down pitch flutter rate (same as gai
 const SPRING_FAST_FLUTTER_HZ = 46; // quick up-down gain flutter on the ring
 const SPRING_FAST_FLUTTER_DEPTH = 0.62; // ±62 % fast gain up-down at the start
 const SPRING_FAST_FLUTTER_DECAY = 0.24; // flutter fades within ~0.25 s (fast)
-const SPRING_RING_GAIN = 0.62; // level of the later rings (one in each 2 s boom beat)
+const SPRING_RING_GAIN = 0.38; // level of the later rings (one in each 2 s boom beat) — lowered so the ring blends into the boom instead of reading as a separate sound
 
 // Sample of the spring ring at time t (seconds in the file): one ring per 2 s
 // boom beat, starting at the beat, so it rings just before the next boom.
