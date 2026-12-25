@@ -18,6 +18,10 @@
 //      pitch as the fast swell climbs to a peak, so the sound gets sharper and
 //      thinner all the way to the end of the minute (the swell also takes the
 //      higher partials off the hum so it narrows into the pin).
+//   7. Spring ring — a bright metallic spring "bwoing" rings out at the start
+//      of every 2 s boom beat (one ring just before each boom), with a fast
+//      up-down pitch/gain flutter so it visibly boings, then snaps into the
+//      drone.
 //
 // On top of that, the whole sound has a 1-minute "up and down" swell that
 // starts three times on the 10-minute timer: at 3:00, 6:00 and 9:00. Inside
@@ -158,7 +162,7 @@ const SHIMMER = [
   { frequency: 880, gain: 0.075, tremoloRate: 4 },
   { frequency: 1320, gain: 0.045, tremoloRate: 4 },
 ];
-const DRONE_GAIN = 0.38;
+const DRONE_GAIN = 0.46;
 // Gentle 2 Hz breathing on the main drone body: gives a smooth, velvety
 // undulation instead of a flat, harsh hum. 2 Hz completes a whole number of
 // cycles over the 180 s loop.
@@ -538,17 +542,23 @@ function pinMixAt(index, level) {
 }
 
 // ---------------------------------------------------------------------------
-// Opening spring ping: right when the spin sound starts (timer 0:00, file
-// 0 s) a bright metallic "spring / bwoing" ping rings out over the drone —
-// a small inharmonic steel-spring partial stack that snaps up in pitch, then
-// wobbles (the classic spring twang) and decays into the drone. It is a
-// short transient (~1.4 s), so it barely touches the loop seam; the first few
-// ms are faded in and the tail runs to zero, so the loop still starts clean.
+// Spring ring: a bright metallic "spring / bwoing" ping rings out at the
+// start of the spin sound (the first boom of the loop, file 0 s) and again in
+// every 2 s boom beat afterwards — it sits right before each boom and decays
+// quickly, so the boom lands while the spring is still ringing. It is a small
+// inharmonic steel-spring partial stack that snaps up in pitch, wobbles (the
+// classic spring twang) and decays into the drone. Its fast up-down motion is
+// on a free-running clock (not restarted on the 2 s beat — the beat is not a
+// whole number of spring cycles), starting at the peak so the motion is
+// continuous across each new boom. The first few ms fade in and the tail runs
+// to zero, so the loop still starts clean.
 // ---------------------------------------------------------------------------
-const SPRING_START_SECONDS = 0; // file time = timer 0:00 (sound start)
+const SPRING_START_SECONDS = 0; // first ring starts at the loop start (boom 0)
 const SPRING_ATTACK_US = 6; // quick snap (microseconds)
 const SPRING_DECAY = 0.30; // exponential tail time constant (s), tighter and snappier
-const SPRING_LENGTH = 1.1; // total ring time (s), zero after this
+// Total ring time per boom, zero after this. 2 s = BOOM_SECONDS, so one ring
+// reaches from each boom to the next (the boom beats line up with the ring).
+const SPRING_LENGTH = 2; // total ring time (s), zero after this
 const SPRING_BASE_HZ = 1320; // base partial of the spring (~E6)
 const SPRING_PARTIALS = [1, 1.59, 2.14, 2.83, 3.51, 4.27, 5.18];
 const SPRING_GAIN = 2.4; // level over the drone (scaled by MASTER_GAIN)
@@ -559,32 +569,46 @@ const SPRING_WHIP_TAU = 0.045; // the pitch settles faster (~0.045 s) after the 
 // Fast up-down motion of the spring ring: the spring now "boings" quickly
 // instead of a slow ring — a much faster twang wobble (both pitch and gain
 // flutter rise and fall fast) and a tighter, shorter tail so the action lands
-// tight and snappy.
-const SPRING_FAST_PITCH_DEPTH = 0.06; // ±6 % fast up-down pitch swing on the ring
-const SPRING_FAST_PITCH_HZ = 38; // fast up-down pitch flutter rate (same as gain flutter)
-const SPRING_FAST_FLUTTER_HZ = 38; // quick up-down gain flutter on the ring
-const SPRING_FAST_FLUTTER_DEPTH = 0.45; // ±45 % fast gain up-down at the start
-const SPRING_FAST_FLUTTER_DECAY = 0.28; // flutter fades within ~0.3 s (fast)
+// tight and snappy. Higher and faster so the spring visibly (audibly) moves
+// up and down before each boom.
+const SPRING_FAST_PITCH_DEPTH = 0.10; // ±10 % fast up-down pitch swing on the ring
+const SPRING_FAST_PITCH_HZ = 46; // fast up-down pitch flutter rate (same as gain flutter)
+const SPRING_FAST_FLUTTER_HZ = 46; // quick up-down gain flutter on the ring
+const SPRING_FAST_FLUTTER_DEPTH = 0.62; // ±62 % fast gain up-down at the start
+const SPRING_FAST_FLUTTER_DECAY = 0.24; // flutter fades within ~0.25 s (fast)
+const SPRING_RING_GAIN = 0.62; // level of the later rings (one in each 2 s boom beat)
 
-// Sample of the opening spring ping at time t (seconds in the file). Zero
-// outside the opening window. Mono (centred in both ears), like the drone.
+// Sample of the spring ring at time t (seconds in the file): one ring per 2 s
+// boom beat, starting at the beat, so it rings just before the next boom.
+// Zero outside the ring window. Mono (centred in both ears), like the drone.
 function springSampleAt(index) {
-  const t = index / SAMPLE_RATE - SPRING_START_SECONDS;
-  if (t < 0 || t > SPRING_LENGTH) return 0;
-  const attack = Math.min(1, t / (SPRING_ATTACK_US * 1e-6));
-  const decay = Math.exp(-t / SPRING_DECAY) * Math.max(0, 1 - t / SPRING_LENGTH) ** 1.5;
+  const ringStart = Math.floor(index / BOOM_SAMPLES) * BOOM_SAMPLES;
+  const ringTau = (index - ringStart) / SAMPLE_RATE;
+  if (ringTau > SPRING_LENGTH) return 0;
+  // The first ring is the opening one; every later ring (one per boom beat) is
+  // ducked a little so the stacked rings never push the mix into clipping.
+  const ringGain = ringStart === 0 ? 1 : SPRING_RING_GAIN;
+  const fileT = index / SAMPLE_RATE;
+  const t = fileT - SPRING_START_SECONDS;
+  const attack = Math.min(1, ringTau / (SPRING_ATTACK_US * 1e-6));
+  const decay = Math.exp(-ringTau / SPRING_DECAY) * Math.max(0, 1 - ringTau / SPRING_LENGTH) ** 1.5;
   // Whip: the pitch starts SPRING_DROP above the base and falls to it with
   // time constant SPRING_WHIP_TAU (spring "bwoing"). f(t) = f0 (1 + drop·e^{-t/τ}),
   // whose integrated phase is f0 · (t + drop·τ·(1 - e^{-t/τ})) — smooth, no click.
-  const pitchOffset = SPRING_DROP * SPRING_WHIP_TAU * (1 - Math.exp(-t / SPRING_WHIP_TAU));
-  // Fast up-down pitch flutter: the spring's pitch rapidly rises and falls
-  // while the ring settles (integrated so there is no phase jump):
+  const pitchOffset = SPRING_DROP * SPRING_WHIP_TAU * (1 - Math.exp(-ringTau / SPRING_WHIP_TAU));
+  // Fast up-down pitch flutter on the free-running file clock: the spring's
+  // pitch rapidly rises and falls while the ring settles (integrated so there
+  // is no phase jump):
   // ∫ A·e^{-t/τ}·sin(ωt) dt = A·(τ/(1+(ωτ)²))·(e^{-t/τ}(-sin ωt - ωτ cos ωt) + ωτ).
   const fpAmp = SPRING_FAST_PITCH_DEPTH / (2 * Math.PI * SPRING_BASE_HZ);
   const fpW = 2 * Math.PI * SPRING_FAST_PITCH_HZ;
   const fpTau = SPRING_FAST_FLUTTER_DECAY;
+  // The integrated flutter offset is a difference of two small terms; keep the
+  // larger one and guard the small one so the subtraction loses no precision.
+  const fpSmall = Math.exp(-t / fpTau)
+    * (-Math.sin(fpW * t) - fpW * fpTau * Math.cos(fpW * t));
   const fpPitchOffset = fpAmp * (fpTau / (1 + (fpW * fpTau) ** 2))
-    * (Math.exp(-t / fpTau) * (-Math.sin(fpW * t) - fpW * fpTau * Math.cos(fpW * t)) + fpW * fpTau);
+    * ((fpW * fpTau) + Math.max(fpSmall, -fpW * fpTau));
   let mix = 0;
   for (let n = 0; n < SPRING_PARTIALS.length; n += 1) {
     const harmonic = SPRING_PARTIALS[n];
@@ -592,14 +616,14 @@ function springSampleAt(index) {
     const sign = n % 2 === 0 ? 1 : -1; // alternating phase keeps the snap crisp
     mix += sign * Math.sin(2 * Math.PI * cycles) / (harmonic ** 1.1);
   }
-  const wobble = 1 + SPRING_WOBBLE_DEPTH * Math.exp(-t / 0.25) * Math.sin(2 * Math.PI * SPRING_WOBBLE_HZ * t);
+  const wobble = 1 + SPRING_WOBBLE_DEPTH * Math.exp(-ringTau / 0.25) * Math.sin(2 * Math.PI * SPRING_WOBBLE_HZ * ringTau);
   // Fast up-down gain flutter: the spring ring bounces quickly (up-down-up-down)
   // right after the snap and settles fast, giving the rapid spring motion.
   const flutter = 1
     + SPRING_FAST_FLUTTER_DEPTH
-      * Math.exp(-t / SPRING_FAST_FLUTTER_DECAY)
+      * Math.exp(-ringTau / SPRING_FAST_FLUTTER_DECAY)
       * Math.sin(2 * Math.PI * SPRING_FAST_FLUTTER_HZ * t);
-  return mix * attack * decay * wobble * flutter;
+  return mix * attack * decay * wobble * flutter * ringGain;
 }
 
 // One boom pulse every BOOM_SECONDS: a smooth 45 ms attack into a sub-bass
