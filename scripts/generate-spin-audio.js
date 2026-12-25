@@ -119,10 +119,10 @@ const BIT_GAIN = 1.05;
 
 // ---------------------------------------------------------------------------
 // The 5-second ear-to-ear sweep of the sweep layer. The hum starts on the left
-// ear, glides to the right and comes back, and the left ear holds 1 second
-// longer than the right per cycle (left 3 s, right 2 s of every 5 s). The
+// ear, glides to the right and comes back, and the left ear holds 2 seconds
+// longer than the right per cycle (left 3.5 s, right 1.5 s of every 5 s). The
 // phase is warped with a small periodic sinusoidal skew so the pan crosses
-// centre at 1.5 s and 3.5 s (instead of the plain cosine's 1.25 s / 3.75 s);
+// centre at ~1.9 s and ~3.4 s (instead of the plain cosine's 1.25 s / 3.75 s);
 // the warp is periodic and C1 at the loop seam, so the glide stays smooth with
 // no snap, jump or click.
 // ---------------------------------------------------------------------------
@@ -133,8 +133,8 @@ const SWEEP_SAMPLES = SAMPLE_RATE * SWEEP_SECONDS;
 // untouched). 1 file second = 10/3 timer seconds = 3.×33 s of timer time.
 const SWEEP_FILE_EXTRA_SECONDS = 1;
 const SWEEP_PAN = 0.9; // how far it travels (1 = hard to each ear)
-// Extra time the left ear holds per 5 s cycle (1 s → left 3 s, right 2 s).
-const SWEEP_LEFT_EXTRA_SECONDS = 1;
+// Extra time the left ear holds per 5 s cycle (2 s → left ~3.5 s, right ~1.5 s).
+const SWEEP_LEFT_EXTRA_SECONDS = 2;
 // Fraction of the cycle the left ear holds in total (0.6 → 3 s of 5 s), split
 // evenly between the start (0 → 0.3) and the end (0.7 → 1) of the cycle.
 const SWEEP_LEFT_HOLD_FRACTION = (SWEEP_SECONDS + SWEEP_LEFT_EXTRA_SECONDS) / (2 * SWEEP_SECONDS);
